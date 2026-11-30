@@ -1,12 +1,12 @@
 ---
 name: m3e
 license: Apache-2.0
-compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha01 (opt-in); the 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-11-20.
+compatibility: Requires a Jetpack Compose project. Targets material3 1.5.0 (stable, 2026-11-18) or the latest 1.6.0-alpha01 (opt-in); Compose core 1.13.0 stable / 1.14.0-alpha01. The 1.4.0 line works with the partial-Expressive fallback described in references/version-baseline.md. Knowledge baseline 2026-11-30.
 metadata:
-  version: "1.7.0"
-  baseline: "2026-11-20"
-  upstream: "compose-material3 1.5.0 (stable) / 1.6.0-alpha01 (latest pre-release)"
-description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-11-20: material3 1.5.0 stable / 1.6.0-alpha01 pre-release. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines."
+  version: "1.8.0"
+  baseline: "2026-11-30"
+  upstream: "compose-material3 1.5.0 (stable) / 1.6.0-alpha01; compose core 1.13.0 / 1.14.0-alpha01"
+description: "Material Design 3 Expressive (M3E) design system skill for Android Jetpack Compose. This skill should be used when building Android UI with Material 3 / Material 3 Expressive design language, including theming (color schemes, typography, shapes, motion), component implementation (buttons, cards, navigation, FAB, floating toolbar, button group, etc.), and design guidance (when to use which component, M3 vs M3E differences, expressive design principles). Covers both M3E (the evolution released 2025, targeting Android 16) and baseline M3 (many components only have M3 specs). Knowledge baseline 2026-11-30: material3 1.5.0 stable / 1.6.0-alpha01 pre-release; compose core 1.13.0 / 1.14.0-alpha01. Triggers on requests like Material 3 Expressive, M3E, MD3E, Material Design 3, M3 theme, MaterialExpressiveTheme, Compose Material 3 component, or when designing/building Android UI that should follow Google Material design guidelines."
 ---
 
 # Material Design 3 Expressive (M3E) Skills
@@ -18,7 +18,7 @@ implementation in Android Jetpack Compose (`androidx.compose.material3`). M3E is
 of M3, with research-backed updates to theming, components, motion, typography, and shapes. It targets
 Android 16 but is available via the Compose Material 3 library (1.5.0-alpha+) for lower API levels.
 
-**Knowledge baseline: 2026-11-20.** Recommended dependency for full M3E:
+**Knowledge baseline: 2026-11-30.** Recommended dependency for full M3E:
 `androidx.compose.material3:material3:1.5.0` — **promoted to stable on 2026-11-18** after
 1.5.0-rc01 (2026-11-04); the whole `material3-*` set moved to 1.5.0 together, and `1.6.0-alpha01`
 opened the next cycle the same day. The **1.4.0** line provides M3 + `MotionScheme` + partial
@@ -215,12 +215,14 @@ Only open these when the workflow above points to them — they are large and no
 - `references/m3e-api-signatures.md` — Source-verified signatures for 1.5.0-line components
   (`MaterialExpressiveTheme`, 8-step `Shapes`, `MotionScheme`, `FloatingToolbar`, `ButtonGroup`,
   `SplitButtonLayout`, `LoadingIndicator`, `Wavy*`, `ShortNavigationBar`, `ScrollField`, …).
-- `references/version-baseline.md` — Version matrix, feature gates, 1.5.0-line churn log (2026-11-20).
+- `references/version-baseline.md` — Version matrix, feature gates, 1.5.0-line churn log (2026-11-30).
 - `references/m3e/` — Curated latest M3E notes (verified 2026-10-23), Chinese primary with
   English mirrors (`*.en.md`): `design-system.md`, `color-typography-shape.md`,
   `motion-physics.md`, `components.md`, `compose-api.md`.
-- `references/compose-api-full.md` — Full `androidx.compose.material3` **stable-line (1.4.0)** API
-  reference (~8000 lines). Use for exact signatures not covered by `references/m3e-api-signatures.md`.
+- `references/compose-api-full.md` — Full `androidx.compose.material3` API reference (~8000 lines),
+  captured from the **1.4.0 stable line**. It has not been re-scraped for 1.5.0; for 1.5.0-line
+  signatures use `references/m3e-api-signatures.md` (source-verified) and fall back to this file
+  only for long-tail symbols that did not change.
 - `references/design-tokens.md` — All 48 color roles, type scale (15 base + 15 `*Emphasized`),
   shape scale (M3 5 + M3E 3), motion system. Use for token values.
 - `references/components-catalog.md` — Component list by category with M3/M3E tags. Use to pick a

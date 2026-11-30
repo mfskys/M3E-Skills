@@ -26,7 +26,7 @@ Material 3 Expressive is Google's 2025 evolution of Material Design 3, featuring
 
 This skill covers **both M3E and baseline M3** — many components only have M3 specs, so the skill uses M3E where available and falls back to M3 otherwise.
 
-**Knowledge baseline: 2026-11-20.** Full M3E component set requires `material3` **1.5.0**
+**Knowledge baseline: 2026-11-30.** Full M3E component set requires `material3` **1.5.0**
 (**stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha01** (opt-in); the older
 **1.4.0** line ships M3 + MotionScheme + partial Expressive only.
 
@@ -55,7 +55,7 @@ This skill covers **both M3E and baseline M3** — many components only have M3 
 - **Deprecation map**: The baseline components M3E retired — segmented button, navigation drawer,
   bottom app bar, baseline nav bar/rail, 40dp small FAB, medium/large top app bar — and what
   replaces each. Keeps generated UI from looking like plain M3
-- **Version baseline**: Feature gates, 1.5.0-line churn, BOM coverage (2026-11-20)
+- **Version baseline**: Feature gates, 1.5.0-line churn, BOM coverage (2026-11-30)
 - **Curated M3E notes**: Design system, color/type/shape, motion physics, components, Compose API
 - **M3 vs M3E diff**: Clear comparison and migration guide
 - **Official guidance, folded in**: the m3.material.io component pages were distilled into
@@ -127,7 +127,7 @@ If the assistant cannot run commands, ask it to extract `m3e.zip`, copy the `m3e
 skills directory, and then run the same four checks.
 
 **Verify the install**: ask "What is the M3E knowledge baseline?" — the expected answer is
-`2026-11-20`, citing `references/version-baseline.md` and `material3` 1.5.0. Any other answer
+`2026-11-30`, citing `references/version-baseline.md` and `material3` 1.5.0. Any other answer
 means the skill is not loaded.
 
 ```
@@ -174,7 +174,7 @@ m3e/
 │   │   ├── carousel.md               # multi-browse / uncontained / hero
 │   │   └── foundations.md            # Breakpoints / RTL / interaction / a11y baseline
 │   ├── api-index.md                  # Official API index: 386 entries + design-page mapping
-│   ├── version-baseline.md           # Version matrix, feature gates, 1.5.0 churn (2026-11-20)
+│   ├── version-baseline.md           # Version matrix, feature gates, 1.5.0 churn (2026-11-30)
 │   ├── m3e/                          # Curated M3E notes (5 zh + 5 en mirrors, verified 2026-10-23)
 │   │   ├── design-system.md          # Theming, dynamic color, system UI (+ design-system.en.md)
 │   │   ├── color-typography-shape.md # Color / type / shape (+ color-typography-shape.en.md)

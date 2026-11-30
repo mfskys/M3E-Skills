@@ -3,7 +3,7 @@
 Material 3 Expressive (M3E) is an **expansion** of Material Design 3, not a replacement. This
 document covers what changed, what's new, and what stayed the same.
 
-> **Version baseline (2026-11-20):** full M3E component set ships on the **1.5.0 line**
+> **Version baseline (2026-11-30):** full M3E component set ships on the **1.5.0 line**
 > (`material3` **1.5.0**, **stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha01**.
 > The older **1.4.0** = M3 + `MotionScheme` + partial Expressive. Since **1.4.0-beta01**, all public
 > `ExperimentalMaterial3ExpressiveApi` APIs were **removed from the stable line**.

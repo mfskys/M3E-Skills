@@ -1,9 +1,10 @@
 # M3E Version Baseline
 
-Knowledge baseline date: **2026-11-20**. Sources: official AndroidX release notes
-(compose-material3 page — **1.5.0 promoted to stable on 2026-11-18**; **1.6.0-alpha01** opened the
-next cycle the same day), Compose developer guide, and the `androidx/androidx` source tree
-(signatures re-verified 2026-10-23; 1.5.0 shipped bug-fix-only after rc01, so those signatures hold).
+Knowledge baseline date: **2026-11-30**. Sources: official AndroidX release notes
+(compose-material3 page — **1.5.0 stable on 2026-11-18**, **1.6.0-alpha01** same day; compose core
+**1.13.0** stable / **1.14.0-alpha01** alpha on 2026-11-18), Compose developer guide, and the
+`androidx/androidx` source tree (signatures re-verified 2026-10-23; no material3 API changes since
+rc01, so those signatures hold).
 
 > **Which line to use?**
 >
@@ -21,11 +22,11 @@ next cycle the same day), Compose developer guide, and the `androidx/androidx` s
 
 ## 1. Version matrix (M3E-relevant)
 
-| Component | Stable | Latest pre-release (2026-11) | Notes |
+| Component | Stable | Latest pre-release (2026-11-30) | Notes |
 | --- | --- | --- | --- |
 | Compose Material 3 | **1.5.0** (2026-11-18) | **1.6.0-alpha01** (2026-11-18) | Full M3E on 1.5.0+; 1.6 is alpha preview |
 | Compose Material 3 Adaptive | **1.3.0** (2026-08-12) | **1.4.0-alpha03** | `NavigationSuiteScaffold`, pane scaffolds |
-| Compose core (UI/Foundation/…) | **1.12.1** | **1.13.0-rc01** via `compose-bom-alpha` | BOM also maps material3 + adaptive |
+| Compose core (UI/Foundation/…) | **1.13.0** (2026-11-18) | **1.14.0-alpha01** (2026-11-18) | BOM also maps material3 + adaptive |
 | Compose BOM | `2026.09.00` | `compose-bom-alpha` (maps the 1.5.0/1.6.0 lines) | Explicit versions override BOM |
 | `material-icons-core` | 1.7.8 (frozen in BOM) | — | **No longer transitive from material3 1.4.0+** |
 | Navigation 3 | **1.2.1** | 1.3.0-alpha04 | Outside Compose BOM. **Artifact is `navigation3-runtime` / `navigation3-ui` — there is no `navigation3` artifact** |
@@ -33,17 +34,17 @@ next cycle the same day), Compose developer guide, and the `androidx/androidx` s
 | `material3-a2ui` | — | 1.0.0-alpha02 (2026-10-21) | Agent-to-UI renderer — new artifact |
 | `material3-ripple` | — | 1.5.0 | Separate artifact, tracks the 1.5.0 line |
 
-### BOM coverage (verified via POM, 2026-11-10; material3 line now 1.5.0)
+### BOM coverage (verified via POM, 2026-11-30; material3 line now 1.5.0)
 
 The `1.5.0` set is managed by a BOM that maps it; if the BOM you use still maps `1.5.0-rc01`, pin
 explicitly. Either way the same artifacts ship together:
 
 - `androidx.compose.material3:material3` → 1.5.0
-- `androidx.compose.material3:material3-adaptive-navigation-suite` → 1.5.0
+- `androidx.compose.material3:material3-adaptive-navigation-suite` → 1.5.0 (or 1.6.0-alpha01 if tracking the alpha line)
 - `androidx.compose.material3:material3-ripple` → 1.5.0
 - `androidx.compose.material3:material3-window-size-class` → 1.5.0
 - `androidx.compose.material3:material3-a2ui` → 1.0.0-alpha02
-- core UI/runtime/foundation/animation → 1.13.0-rc01
+- core UI/runtime/foundation/animation → 1.13.0
 
 **Not** in BOM (declare explicitly): `navigation3-runtime` / `navigation3-ui`, `window`,
 `lifecycle`, `activity`, and `androidx.compose.material3.adaptive:adaptive` (1.4.0-alpha03 —
@@ -103,8 +104,8 @@ a *different* group than the in-BOM `material3-adaptive`).
 
 | Version | Notable changes |
 | --- | --- |
-| **1.5.0 (stable)** (2026-11-18) | **No API changes vs rc01** — promotion release. Behaviour notes carried into stable: `Slider`/`RangeSlider` stateless overloads deprecated (`onValueChange` required, use `SliderState`/`RangeSliderState`); `SecureTextField` default obfuscation mode is `TextObfuscationMode.System`; `BottomSheet` no longer auto-removes the `PartiallyExpanded` anchor (control it via `rememberBottomSheetState`); `MaterialTheme` now reads through one internal CompositionLocal and `LocalMotionScheme` is deprecated in favour of `MaterialTheme.motionScheme`; `Checkbox` sizing/alignment re-calibrated (migrate via `ComposeMaterial3Flags.isCheckboxStylingFixEnabled`). |
-| **1.6.0-alpha01** (2026-11-18) | Next cycle, alpha — preview only. Same-day as the 1.5.0 stable promotion; do not use for production. |
+| **1.5.0 (stable)** (2026-11-18) | **No API changes vs rc01** — promotion release. Behaviour notes carried into stable: `Slider`/`RangeSlider` stateless overloads deprecated (`onValueChange` required, use `SliderState`/`RangeSliderState`); `SecureTextField` default obfuscation mode is `TextObfuscationMode.System`; `BottomSheet` no longer auto-removes the `PartiallyExpanded` anchor (control it via `rememberBottomSheetState`); `MaterialTheme` now reads through one internal CompositionLocal and `LocalMotionScheme` is deprecated in favour of `MaterialTheme.motionScheme`; `Checkbox` sizing/alignment re-calibrated (migrate via `ComposeMaterial3Flags.isCheckboxStylingFixEnabled`); `TopAppBarDefaults` scroll behavior takes a `ScrollableState` and `isAtTop` is renamed **`isAtStart`**; horizontal `NavigationItem` high-contrast label color uses `selectedTextColorStartIconPosition`. |
+| **1.6.0-alpha01** (2026-11-18) | Next cycle, alpha — preview only (do not ship to production). **New transitions**: `HorizontalSharedAxisNavigationTransitions` and `FadeThroughNavigationTransitions` (shared-axis / fade-through, predictive-back aware). `SliderState` / `RangeSliderState` are now `@Stable`. **Deprecated**: the `value`/`onValueChange` overloads of `TextField` / `OutlinedTextField`, plus `TextFieldDefaults.DecorationBox` / `OutlinedTextFieldDefaults.DecorationBox` — migrate to the `TextFieldState` overloads and decorator API. Bug fixes: Slider/RangeSlider (TalkBack hang, discrete precision, overlapping thumbs, nested horizontal-scroll drag), text fields (focus no longer recomposes container; `OutlinedTextFieldDefaults.tonalColors` container transparent), pickers (AM/PM refresh, large-font clipping, year-dropdown icon color), progress/LoadingIndicator (`NaN` progress → indeterminate first), `ScrollField` (item spacing 16dp, height 200dp → 120dp, no ripple/hover background), plus `ModalBottomSheet` back-press, `FloatingActionButtonMenu` first-expand composition, `ButtonGroup` fixed-width overflow crash, `DropdownMenuItem` long-text clipping. Depends on `androidx.graphics:graphics-shapes:1.1.0` and `androidx.compose.foundation:foundation:1.14.0-alpha01`. |
 | **rc01** (2026-11-04) | **No API changes** — bug fixes only: `ToggleButton` pressed shape now uses the `ButtonSmallTokens.PressedContainerShape` design token instead of a hardcoded value; `RangeSlider` updates values on tap when thumbs overlap; discrete `Slider`/`RangeSlider` no longer lose floating-point precision when snapping to integer ticks; `RangeSlider` inside a horizontally scrollable container no longer scrolls the container while dragging a thumb. The whole `material3-*` set moved to rc01 together. |
 | **beta02** (2026-10-21) | Release notes list **no API changes** — routine beta stabilization. `material3`, `material3-ripple` and `material3-a2ui` (1.0.0-alpha02) were bumped together. |
 | **beta01** (2026-10-07) | Restored `TopAppBarDefaults.enterAlwaysScrollBehavior` `reverseLayout` overload (**deprecated**, for 1.4 compatibility); restored `SliderState` `DraggableState` and hidden-deprecated nullable-`onValueChange` `Slider`/`VerticalSlider`/`RangeSlider` overloads (binary compatibility); `CornerRounding` moved to top level with new `dp()` / `fraction()` factories; `PolygonShape.transformed()` / `scaledToFit()` removed in favour of in-place `PolygonShape.transform(PolygonShapeTransformScope.() -> Unit)` and `PolygonShape.copy()`; `HorizontalCenteredHeroCarousel` `maxItemWidth` → **`preferredItemWidth`**; new `CarouselDefaults.ItemSpacing` / `CarouselDefaults.ContentPadding` |
@@ -133,8 +134,8 @@ implementation("androidx.compose.material:material-icons-core:1.7.8") // explici
 // implementation("androidx.compose.material3:material3:1.6.0-alpha01")
 
 // Compose core / foundation / ui — pin the matching line
-implementation("androidx.compose.ui:ui:1.12.1")
-implementation("androidx.compose.foundation:foundation:1.12.1")
+implementation("androidx.compose.ui:ui:1.13.0")
+implementation("androidx.compose.foundation:foundation:1.13.0")
 
 // Outside the material3 set — explicit versions required:
 implementation("androidx.compose.material3.adaptive:adaptive:1.4.0-alpha03")

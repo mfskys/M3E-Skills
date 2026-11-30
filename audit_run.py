@@ -20,7 +20,7 @@ import zipfile
 ROOT = os.getcwd()
 
 # Knowledge baseline declared in SKILL.md / README — update when refreshing the docs.
-KNOWLEDGE_BASELINE = '2026-11-20'
+KNOWLEDGE_BASELINE = '2026-11-30'
 
 # Directories excluded from repo-wide scans.
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'dist'}

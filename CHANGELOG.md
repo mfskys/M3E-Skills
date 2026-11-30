@@ -4,6 +4,32 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.8.0] - 2026-11-30
+
+### Changed
+- **Upstream re-check (2026-11-30).** `material3` is unchanged — **1.5.0 stable** (2026-11-18) with
+  **1.6.0-alpha01** as the only pre-release, and no 1.5.x patch. **Compose core moved to `1.13.0`
+  stable / `1.14.0-alpha01` alpha** (was 1.12.1 / 1.13.0-rc01); version matrix, BOM notes and
+  dependency snippets updated.
+- **Recorded the 1.6.0-alpha01 changes**: new shared-axis / fade-through navigation transitions,
+  `SliderState` / `RangeSliderState` marked `@Stable`, `value`/`onValueChange` `TextField` /
+  `OutlinedTextField` overloads and `DecorationBox` deprecated in favour of `TextFieldState` +
+  decorator API, plus the Slider / text-field / picker / ScrollField fixes.
+- **Recorded two more 1.5.0 stable behaviour notes**: `TopAppBarDefaults` scroll behavior takes a
+  `ScrollableState` and `isAtTop` is renamed `isAtStart`; horizontal `NavigationItem` high-contrast
+  label color uses `selectedTextColorStartIconPosition`.
+- `references/compose-api-full.md` now states it is a 1.4.0 snapshot (not re-scraped for 1.5.0);
+  1.5.0-line signatures point at `references/m3e-api-signatures.md`.
+
+### Fixed
+- **CHANGELOG control characters.** Three corrupted tokens in the 1.6.0 entry (a backspace-prefixed
+  `ottom-app-bar`, a tab-prefixed `op-app-bar`, and a bell-prefixed `pp-bars`) were restored to
+  `bottom-app-bar`, `top-app-bar` and `app-bars`. A repo-wide scan now reports zero stray control
+  characters in markdown, Python and Kotlin files.
+- **Local-environment hint removed.** `scripts/grab_tokens.py` no longer hard-codes a specific
+  proxy port in its comment; it now reads `M3E_PROXY` and shows a generic `http://<host>:<port>`
+  example.
+
 ## [1.7.0] - 2026-11-20
 
 ### Changed
@@ -47,9 +73,9 @@ All notable changes to this skill are documented here. The format is based on
   2 modifiers, 2 annotations, 1 type alias). Each composable carries its KDoc description plus the
   m3.material.io design page it belongs to, so the skill can be checked against upstream instead of
   against memory. Two data problems found and fixed while building it:
-  - 5 of the official KDoc design links are dead (ottom-app-bar, 	op-app-bar, icon-button,
+  - 5 of the official KDoc design links are dead (bottom-app-bar, top-app-bar, icon-button,
     bare switch); the site was restructured and those paths no longer exist. Remapped to
-    pp-bars / icon-buttons / switch/overview — the file now has **zero dead links** against
+    app-bars / icon-buttons / switch/overview — the file now has **zero dead links** against
     the 2026-11-17 sitemap.
   - Nested types were initially flattened (RippleConfiguration.Focus.InsetRing collapsing to
     RippleConfiguration); the parser now keeps the fully qualified name.

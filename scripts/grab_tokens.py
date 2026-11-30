@@ -26,7 +26,7 @@ BASE = ("https://raw.githubusercontent.com/androidx/androidx/androidx-main/"
 CACHE = Path(tempfile.gettempdir()) / "m3e-token-cache"
 CACHE.mkdir(exist_ok=True)
 
-PROXY = os.environ.get("M3E_PROXY")  # e.g. http://127.0.0.1:7897
+PROXY = os.environ.get("M3E_PROXY")  # optional, e.g. http://<host>:<port>
 
 
 def fetch(name: str) -> Path:
