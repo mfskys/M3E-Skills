@@ -132,7 +132,7 @@ def main():
 
     print(f'installed {count} files -> {dest}')
     print('verify: ask your assistant "What is the M3E knowledge baseline?" '
-          '(expected answer: 2026-11-20).')
+          '(expected answer: 2026-11-30).')
 
 
 if __name__ == '__main__':
