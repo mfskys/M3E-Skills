@@ -5,7 +5,7 @@ Organized catalog of all Material 3 / Material 3 Expressive components available
 require `@ExperimentalMaterial3ExpressiveApi` on the **1.5.0** line — others graduated
 non-experimental (Flexible AppBars, FloatingToolbar, ButtonGroup APIs, SearchBarState).
 
-**Version baseline (2026-11-30):** full M3E = `material3` **1.5.0** (stable since 2026-11-18) or
+**Version baseline (2026-12-04):** full M3E = `material3` **1.5.0** (stable since 2026-11-18) or
 the latest pre-release **1.6.0-alpha01**; the older **1.4.0** line lacks the full Expressive set.
 See `references/version-baseline.md` and `references/m3e/components.md`.
 Signatures in this catalog were re-checked against the `androidx-main` source on 2026-10-23

@@ -20,7 +20,7 @@ import zipfile
 ROOT = os.getcwd()
 
 # Knowledge baseline declared in SKILL.md / README — update when refreshing the docs.
-KNOWLEDGE_BASELINE = '2026-11-30'
+KNOWLEDGE_BASELINE = '2026-12-04'
 
 # Directories excluded from repo-wide scans.
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', 'dist'}
@@ -114,6 +114,9 @@ required = [
     'references/compose-patterns.md',
     'references/official-samples.md',
     'references/component-index.md',
+    'references/migration-m2-m3.md',
+    'references/recipes/icons.md',
+    'references/recipes/shapes.md',
     'references/m3e/design-system.md', 'references/m3e/color-typography-shape.md',
     'references/m3e/motion-physics.md', 'references/m3e/components.md',
     'references/m3e/compose-api.md',
@@ -127,6 +130,14 @@ required = [
 ]
 for path in required:
     check(f'exists: {path}', os.path.exists(path))
+
+# Files added in 1.9.0 must cite their official sources — every claim in them
+# is expected to be traceable to developer.android.com / m3.material.io.
+for rel in ('references/recipes/icons.md', 'references/recipes/shapes.md',
+            'references/migration-m2-m3.md'):
+    head = read(rel)[:2000]
+    check(f'{rel}: cites official sources in header',
+          ('developer.android.com' in head) or ('m3.material.io' in head))
 
 # --------------------------------------------------------- content details ---
 for fn, label in [('references/design-tokens.md', 'design-tokens'),
@@ -156,7 +167,7 @@ recipes_dir = 'references/recipes'
 check('recipes dir exists', os.path.isdir(recipes_dir))
 if os.path.isdir(recipes_dir):
     recipes = [n for n in os.listdir(recipes_dir) if n.endswith('.md') and n != 'INDEX.md']
-    check('recipes has >= 14 component specs', len(recipes) >= 14, len(recipes))
+    check('recipes has >= 16 component specs', len(recipes) >= 16, len(recipes))
     check('recipes INDEX.md exists', os.path.isfile(os.path.join(recipes_dir, 'INDEX.md')))
 
 # --------------------------------------------- cross-document consistency ---

@@ -118,6 +118,39 @@ val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 - 减少动效（`LocalMotionDurationScale`）开启时，弹簧与波浪应弱化或关闭。
 - 组件形变（按钮按压、chip 选中）属于**形状**维度，不是纯颜色变化 —— 与 `ShapeTokens` 一致。
 
+### 4.1 触觉反馈（Haptics）
+
+> 来源层级：Android 平台触觉文档（`developer.android.com/develop/ui/views/haptics/haptic-feedback`
+> 及其 API 参考）+ m2.material.io 的 Android haptics 设计原则页。**M3E 没有 haptics 专属规范页**，
+> 以下为平台 API 与设计原则在 M3E 交互上的应用，不是 M3E 规格。
+
+| 交互 | 推荐 API | 说明 |
+| --- | --- | --- |
+| 普通点击 | `HapticFeedbackConstants.VIRTUAL_KEY`（View 体系）/ Compose `LocalHapticFeedback` | 无需 VIBRATE 权限 |
+| 提交成功/失败 | `CONFIRM` / `REJECT` | 语义化常量，随设备回退 |
+| 长按 | `LONG_PRESS` | 配 contextual 菜单 |
+| 选择滚动（picker/滑杆换档） | `CLOCK_TICK` / selection | ScrollField、Slider 分段 |
+
+- 优先用 `HapticFeedbackConstants`（无需权限、自带设备回退）；只在需要自定义波形时才走
+  `VibrationEffect`（要 `VIBRATE` 权限）。
+- 遵循系统开关：`HAPTIC_FEEDBACK_ENABLED` 与 View 的 `hapticFeedbackEnabled` 会整体禁用；
+  不要在应用层绕过。
+- 过度使用会造成不适（官方设计原则：只在系统模式未覆盖时创造新模式）。
+
+### 4.2 "移除动画"降级（Reduce motion）
+
+> 来源层级：**官方手机端没有 Compose 专项指南**。可核对的官方材料仅有 Wear Compose 的
+> `LocalReduceMotion`（Wear 专属）；手机端做法依据平台设置语义。
+
+- 系统开关（无障碍 → 移除动画）把各动画缩放置零，等价于 `Settings.Global.ANIMATOR_DURATION_SCALE == 0f`；
+  Compose 侧对应 `LocalMotionDurationScale`。弹簧在该缩放下立即结算到终值。
+- 检测示例（社区通行做法，非官方 API）：
+  `Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f`
+- 降级策略：spatial（位移/缩放）改瞬时或极短过渡；effects（颜色/透明度）可保留——
+  保留信息传达、去掉大幅运动。
+- `MotionScheme` 统一取 spec 的组件自动继承降级；自写 `spring(...)` 的动画要自己接
+  `LocalMotionDurationScale`。
+
 ## 5. 无障碍基线（所有组件共同）
 
 | 项 | 要求 |

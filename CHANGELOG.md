@@ -4,6 +4,57 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.9.0] - 2026-12-04
+
+### Added
+- **`references/recipes/icons.md`** — icon wiring spec with three official paths (Material Symbols
+  vectors first per the official `material.icons` package-summary deprecation notice, explicit
+  `material-icons-core`, `material-icons-extended` + mandatory R8), `Icon` composable defaults
+  (24dp / `LocalContentColor` tint), `AutoMirrored` RTL rule, theme-role tint and
+  `contentDescription` rules.
+- **`references/recipes/shapes.md`** — M3E shape system in three layers: theme 8-slot `Shapes`,
+  the 35 `MaterialShapes` presets with `toShape()` (opt-in status per the 1.5.0 API reference),
+  and `PolygonShape` / `MorphPolygonShape` (foundation, Compose 1.13) including the official
+  morph sample, `CornerRounding` factories and do/don't table.
+- **`references/migration-m2-m3.md`** — official M2→M3 migration: phased strategy, dependency
+  wiring, color/typography/shape mapping tables, component renamed/replaced/missing lists,
+  the `Scaffold` behavioral break (drawer params removed, `SnackbarHost` slot), verification
+  checklist. Backs the "Migrating from M2→M3" use case `SKILL.md` already advertised.
+- **`compose-patterns.md` three new sections**: § 12 page transitions
+  (`FadeThroughNavigationTransitions` / `HorizontalSharedAxisNavigationTransitions` with the
+  official 1.6.0-alpha02 sample, predictive-back aware, alpha-only gate); § 13 previews and the
+  official screenshot-testing flow (`@PreviewLightDark` etc. templates, `@PreviewTest`,
+  `screenshotTest` source set, Android CLI render); § 14 dynamic-color full wiring (API 31 gate,
+  mandatory custom fallback, `HarmonizedColors`, role pairing anti-pattern).
+- **`scripts/check_upstream.py`** — maintenance tool (excluded from the package): queries Google
+  Maven metadata for the tracked artifacts, extracts the doc-recorded pins from
+  `version-baseline.md`, and reports drift with exit code 1. First run caught two stale pins
+  (Compose core 1.13.0 → actually 1.13.1; Navigation 3 1.2.1 → actually 1.2.2).
+- **`recipes/foundations.md` § 4.1 / § 4.2** — haptics guidance (platform-level sources, marked
+  as such) and a "remove animations" degradation note stating explicitly that no official
+  phone-side Compose guide exists.
+
+### Changed
+- **Upstream re-check (2026-12-04, via `check_upstream.py`).** `material3` stable unchanged at
+  **1.5.0**; latest pre-release moved to **1.6.0-alpha02** (published 2026-12-02, Google Maven
+  metadata). The two navigation-transition objects are listed under 1.6.0-alpha02 in the official
+  API reference (churn-log wording corrected from the alpha01 entry). **Compose core is 1.13.1
+  stable (2026-12-02) / 1.14.0-alpha02**; Navigation 3 stable is 1.2.2 (2026-11-18) with
+  1.3.0-alpha06 pre-release; lifecycle snippet 2.12.0-alpha07; BOM `2026.11.01` (November '26
+  release, Kotlin 2.2+, compileSdk 37.1) recorded in the matrix, BOM notes and snippets.
+- **`m3e/motion-physics.md` (+ `.en.md`)** — the former "待补充" (TBD) section is resolved with
+  verified content: six-spring token naming (`md.sys.motion.spring.<speed>.<kind>`), the official
+  component × tier mapping table from `m3.material.io/styles/motion/overview`, shape-morph +
+  motion cooperation (official Compose 1.13 sample), and a sourced "remove animations" note.
+  Header confidence table updated accordingly.
+- Knowledge baseline moved to **2026-12-04** across `SKILL.md` (metadata version 1.9.0),
+  README (both languages), `version-baseline.md`, `components-catalog.md`,
+  `m3-vs-m3e-diff.md`, `component-index.md`, `audit_run.py` and `install_skill.py`.
+- `audit_run.py` — requires the three new docs, checks they cite official sources in their
+  headers, and raises the recipe-count gate to 16.
+- `scripts/package_skill.py` — `scripts/check_upstream.py` added to the maintenance-exclusion
+  list.
+
 ## [1.8.0] - 2026-11-30
 
 ### Changed

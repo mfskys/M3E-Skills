@@ -55,6 +55,7 @@ EXCLUDE_RELATIVE = {
     'scripts/extract_rules.py',
     'scripts/grab_tokens.py',
     'scripts/check_links.py',
+    'scripts/check_upstream.py',
 }
 
 

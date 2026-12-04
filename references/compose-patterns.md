@@ -477,3 +477,117 @@ val offset by animateFloatAsState(
 | `LocalMotionScheme.current` | 已移除，编译失败 |
 | 自己算屏幕断点 | 与 WindowSizeClass / 折叠屏姿态不一致 |
 | `SplitButton { }` | 该 composable 不存在 |
+
+---
+
+## 12. 页面转场（1.6.0-alpha02 线）
+
+官方出处：`FadeThroughNavigationTransitions` /
+`HorizontalSharedAxisNavigationTransitions` API 参考（标注 *Added in 1.6.0-alpha02*）。
+构建在 compose-animation 1.14.0-alpha02 的
+`DeferredTransitionState` / `rememberDeferredTransition` / `DeferredAnimatedContent` 之上，
+**predictive back 感知**。
+
+```kotlin
+// 官方 API 参考示例（FadeThrough：tab 切换等无强方向性的目的地间转场）
+val transitionState = remember { DeferredTransitionState(targetTab) }
+val transition = rememberDeferredTransition(transitionState)
+
+LaunchedEffect(isGestureInProgress, targetTab) {
+    if (isGestureInProgress) transitionState.defer(targetTab)
+    else transitionState.animateTo(targetTab)
+}
+
+transition.DeferredAnimatedContent(
+    transitionSpec = { FadeThroughNavigationTransitions.transform() },
+    mutableTransformSpec = {
+        FadeThroughNavigationTransitions.predictiveBackTransform(
+            backEvent = { backEvent },
+            density = density,
+        )
+    },
+) { tab -> /* 目的地内容 */ }
+```
+
+- **选型**（官方转场模式）：目的地之间无空间/方向关系（如底部导航换 tab）→
+  `FadeThroughNavigationTransitions`；有水平层级关系（前进/后退）→
+  `HorizontalSharedAxisNavigationTransitions`（用 `forwardTransform()` / `backwardTransform()`，
+  predictive back 变换带 `scrimColor`）。
+- ⚠️ **alpha 预览**：仅 1.6.0-alpha02+ 提供，勿进生产。stable 线上等价物是
+  `AnimatedContent` + `ContentTransform` 手动编排（spec 一律取 `MaterialTheme.motionScheme`）。
+- 官方注释指出 NavDisplay 未来会内建 `MutableContentTransform` 支持后可省掉手动接线
+  （TODO b/561731740），届时改回 NavDisplay。
+
+---
+
+## 13. Preview 与截图测试
+
+官方出处：`developer.android.com/jetpack/compose/tooling/previews`、
+`developer.android.com/studio/preview/compose-screenshot-testing`。
+
+### 13.1 预览必须包主题
+
+```kotlin
+@Preview(showBackground = true)
+@Composable fun ComponentPreview() {
+    AppTheme {            // 不要裸渲染——否则组件默认值与真机不一致
+        Component()
+    }
+}
+```
+
+### 13.2 Multipreview 模板（ui-tooling-preview 1.6.0-alpha01+，官方推荐）
+
+| 模板 | 覆盖 |
+| --- | --- |
+| `@PreviewLightDark` | 明暗两套主题 |
+| `@PreviewDynamicColors` | 动态取色壁纸组合 |
+| `@PreviewScreenSizes` | 常见屏幕尺寸 |
+| `@PreviewFontScales` | 字号缩放（无障碍必测） |
+
+自定义多预览注解：注解类上堆多个 `@Preview(...)`（不同 `fontScale` / `device` / `uiMode`），
+一次标注全量渲染。
+
+### 13.3 官方截图测试
+
+- 预览放 `screenshotTest` source set（`app/src/screenshotTest/kotlin/...`），
+  函数加 `@PreviewTest` + `@Preview`，内部同样包 `AppTheme { }`。
+- 参考图生成：IDE 侧边图标 "Add/Update Reference Images"，或无 Android Studio 时用
+  Android CLI：`android preview render --fqn=<fqcn>`。
+- 覆盖 M3E 特有维度：明暗 + 动态色 + `fontScale` 至少各一组；expressive 组件动效
+  （morph、LoadingIndicator）截图时处于稳定终态。
+
+---
+
+## 14. 动态取色完整接线
+
+官方出处：`developer.android.com/develop/ui/views/theming/dynamic-colors`、
+Compose M2→M3 迁移指南的 dynamic color 节。
+
+```kotlin
+@Composable
+fun AppTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    // 纯自定义方案时从品牌色生成；generate_theme.py 可产出
+    dynamicColor: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (darkTheme) dynamicDarkColorScheme(context)
+            else dynamicLightColorScheme(context)
+        darkTheme -> darkColorScheme(...)
+        else -> expressiveLightColorScheme(...)
+    }
+    MaterialExpressiveTheme(colorScheme = colorScheme, motionScheme = MotionScheme.expressive(), content = content)
+}
+```
+
+- **必须保留自定义 fallback 方案**：API 31+ 才有动态色，官方迁移指南原话"almost always need
+  a fallback custom color scheme"。
+- **品牌色保护**：不想跟随壁纸的品牌色单独声明，或用 `HarmonizedColors` 把自定义色调到与
+  用户生成色协调（官方 dynamic-colors 页）。
+- **成对角色**：`primary`+`onPrimary`、`primaryContainer`+`onPrimaryContainer`；
+  `tertiaryContainer` 配 `primaryContainer` 是官方点名的反模式（对比度不足）。
+- `@PreviewDynamicColors` 可在预览阶段直接覆盖壁纸组合，无需真机。

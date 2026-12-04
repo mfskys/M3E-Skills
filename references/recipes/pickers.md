@@ -13,9 +13,14 @@
 | 日期输入（文字） | `DatePickerDialog` + `DateInput` | **328 × 512dp** | ✅ |
 | 停靠日期选择 | `DatePicker`（非模态，嵌在页面里） | 跟随容器 | ✅ |
 | 时间选择（表盘） | `TimePickerDialog` + `TimePicker` | 跟随内容 | ✅ |
+| 时间选择（vibrant 配色） | `VibrantTimePickerDialog` + `TimePicker` | 跟随内容 | ✅ |
 | 时间输入（文字） | `TimePickerDialog` + `TimeInput` | 跟随内容 | ✅ |
 
 ⚠️ `DateInput` / `TimeInput` 在 **alpha29** 起迁到了 `TextFieldState` API，旧签名已变。
+
+**`VibrantTimePickerDialog`** 是 `TimePickerDialog` 的 vibrant 配色变体（1.5.0 API 参考中两者并存，
+都指向 `time-pickers` 设计页）。它的前身 `RichTimePickerDialog`（`richColors`）在 **alpha27 改名
+删除**——见到旧名直接换 `VibrantTimePickerDialog`（`vibrantColors`）。
 
 ## 1. 尺寸矩阵（源码 token）
 

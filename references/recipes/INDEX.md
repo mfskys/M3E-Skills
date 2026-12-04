@@ -49,6 +49,8 @@
 | `feedback.md` | Progress / Loading / Snackbar / Tooltip / Badge / Divider | ✅ |
 | `carousel.md` | multi-browse / uncontained / hero | ✅ |
 | `foundations.md` | 断点 / RTL / 交互模式 / 无障碍基线（跨组件） | ✅ |
+| `icons.md` | 图标接入三路径（Material Symbols / icons-core / extended）+ 尺寸与无障碍 | ✅ |
+| `shapes.md` | M3E 形状体系三层级（主题 8 档 / MaterialShapes 预设 / PolygonShape·Morph） | ✅ |
 
 36 个官方组件目录已全部覆盖：`components/` 下的每个组件要么在表中单独成节，要么作为变体
 并入上述文件（如 `side-sheets` 并入 `containers.md`、`segmented-buttons` 并入

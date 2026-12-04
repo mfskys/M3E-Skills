@@ -33,6 +33,7 @@
 | Composable | 说明 |
 | --- | --- |
 | `FloatingActionButtonMenu` | FAB 展开成一组动作（`FloatingActionButtonMenuScope`） |
+| `FloatingActionButtonMenuItem` | FAB 菜单的条目——官方 KDoc："should be used **within** a FloatingActionButtonMenu"，不能单独使用 |
 | `ToggleFloatingActionButton` | 两态切换 + 形态动画（`containerSize` / `containerCornerRadius` 都是 `(进度) -> 值`） |
 
 ## 1. 尺寸矩阵（源码 token）
@@ -139,6 +140,7 @@ FAB 也可以嵌在 `WideNavigationRail` 这类导航组件里（官方允许）
 ```kotlin
 FloatingActionButtonMenu(...) {
     // FloatingActionButtonMenuScope
+    // 菜单条目必须用 FloatingActionButtonMenuItem（在 Menu 作用域内）
 }
 ```
 

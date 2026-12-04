@@ -1,13 +1,14 @@
 # M3E Motion Physics System
 
-Verified: **2026-10-23**
+Verified: **2026-12-04**
 
 | Content | Source | Confidence |
 | --- | --- | --- |
 | `MotionScheme` exists, `MaterialTheme.motionScheme`, component animations moved to `MotionScheme` | Compose Material 3 official release notes (2026-09-09) | ✅ |
 | `MotionScheme.standard()` / `MotionScheme.expressive()` naming | Same (renamed from `standardMotionScheme`/`expressiveMotionScheme` in 1.4.0-alpha02) | ✅ |
-| Motion physics **concepts** (spring-driven, spatial/effects taxonomy) | m3.material.io titles/summaries; body is CSR — not scrapable | ⚠️ |
-| **Concrete token values** (stiffness / dampingRatio / durations) | **Not verified against official text** | ⚠️⚠️ |
+| Motion physics concepts and the **six-token system** (spatial/effects × fast/default/slow), component mapping | `m3.material.io/styles/motion/overview` (body verified) | ✅ |
+| Six spec functions (`default/fast/slowSpatialSpec` × `EffectsSpec`) | `MotionScheme` official API reference + androidx source `MotionScheme.kt` | ✅ |
+| **Concrete spring values** (stiffness / dampingRatio) | Constants live in `StandardMotionTokens` / `ExpressiveMotionTokens` (source); this file does not copy values | — |
 
 > Usage rule: **do not** copy any number from this file into code.
 > For exact parameters, read `MaterialTheme.motionScheme` API in code, or manually confirm on
@@ -29,18 +30,24 @@ around a spring is meaningless.
 
 ---
 
-## 2. Motion taxonomy (official concepts, ⚠️ details TBD)
+## 2. Motion taxonomy (verified, m3.material.io/styles/motion/overview)
 
 | Category | Properties covered | Damping bias |
 | --- | --- | --- |
-| **Spatial** | Position, size, rotation and other **displacement** changes | Allows slight undershoot/bounce for expressiveness |
-| **Effects** | Opacity, color and other **in-place** changes | Typically critically damped (no bounce) to avoid visual noise |
+| **Spatial** | Position, size, rotation, rounded corners and other **displacement** changes | expressive overshoots/bounces; standard settles |
+| **Effects** | Opacity, color and other **in-place** changes | No overshoot (overshoot reads as visual noise) |
 
-**Speed tiers**: usually fast / default / slow — chosen by **component size and narrative importance**
-(small components → fast; large/important transitions → slow).
+**Speed tiers**: fast / default / slow. Most motion uses default; small components use fast;
+full-screen / large-surface transitions use slow.
 
-> ⚠️ Naming and counts of the above taxonomy are design-spec level and not line-by-line verified;
-> code follows the named `MotionScheme` APIs (methods shaped like `*SpatialSpec` / `*EffectsSpec`).
+**Token naming pattern** (design-spec level): `md.sys.motion.spring.<speed>.<kind>`, e.g.
+`md.sys.motion.spring.fast.spatial`. Note the token itself **does not carry the scheme name** —
+expressive/standard is chosen at the product level and applied to all tokens, so swapping schemes
+never requires re-assigning tokens.
+
+> At the code level, follow the six named `MotionScheme` APIs:
+> `defaultSpatialSpec` / `fastSpatialSpec` / `slowSpatialSpec` +
+> `defaultEffectsSpec` / `fastEffectsSpec` / `slowEffectsSpec`.
 
 ---
 
@@ -88,7 +95,7 @@ animateFloatAsState(targetValue = x, animationSpec = spec)
 
 ---
 
-## 5. Legacy token system (fallback, ⚠️ values TBD)
+## 5. Legacy token system (fallback)
 
 M3E did not delete the old "duration + easing" tokens; they remain where springs do not fit
 (e.g. precisely choreographed multi-step animations):
@@ -97,14 +104,69 @@ M3E did not delete the old "duration + easing" tokens; they remain where springs
 - **Easing families**: emphasized, emphasized decelerate, emphasized accelerate, plus standard /
   decelerate / accelerate and legacy series
 
-> ⚠️ Tiers and curves **not verified against official text** (m3.material.io requires JS).
-> For exact values read Compose `MotionTokens`, or compare with the Material 3 Design Kit.
+> ⚠️ Concrete **values** of these tiers/curves are not item-by-item verified. For exact values
+> read the Compose `MotionTokens` source, or compare with the Material 3 Design Kit.
 
 ---
 
-## 6. Open items (need manual browser verification)
+## 6. Component motion mapping and supplements (verified)
 
-1. Full token names/parameters for `spring.fast/default/slow` × `spatial/effects`;
-2. Recommended motion-category map per component (e.g. FAB expansion vs page transitions);
-3. Shape morph + motion interaction rules;
-4. Official degradation guidance under "remove animations".
+### 6.1 Official category × speed mapping (m3.material.io/styles/motion/overview)
+
+| Scenario | Tier |
+| --- | --- |
+| Bottom sheet expansion (partially covering secondary content) | **default spatial** |
+| Expanded navigation rail (revealing secondary content) | **default spatial** |
+| Navigation rail content opacity | **default effects** |
+| Switch handle movement, button press movement (small components) | **fast spatial** |
+| Switch color change | **fast effects** |
+| Full-screen animations / content refresh | **slow** (spatial or effects by property) |
+
+Principle: **keep most motion at default**; fast is only for small-component instant feedback,
+slow only for full-screen narrative.
+
+### 6.2 Shape morphing combined with motion (Compose 1.13+, official blog verified)
+
+Compose 1.13 adds `PolygonShape` (a regular `Shape`, usable directly with `Modifier.clip` or any
+component shape parameter, resolving to layout size automatically) and
+`MorphPolygonShape(start, end, progress)` — reads the progress lambda at draw time, **without
+recomposition**:
+
+```kotlin
+var recording by remember { mutableStateOf(false) }
+val progress by animateFloatAsState(if (recording) 1f else 0f)
+val shape = remember {
+    MorphPolygonShape(
+        start = PolygonShape.circle(),
+        end = PolygonShape.star(
+            numPoints = 9,
+            innerRadiusRatio = 0.8f,
+            outerRounding = CornerRounding.fraction(0.5f),
+        ),
+        progress = { progress },
+    )
+}
+Box(
+    Modifier
+        .size(96.dp)
+        .clip(shape)
+        .background(MaterialTheme.colorScheme.primary)
+        .clickable { recording = !recording },
+)
+```
+
+- Take the progress animation spec from the theme (`MaterialTheme.motionScheme.fastSpatialSpec()`)
+  so morphing shares the component motion rhythm
+- The 35 preset `RoundedPolygon`s in `MaterialShapes` can also be Morph endpoints
+- Use `androidx.graphics:graphics-shapes` directly only outside Compose UI or for raw geometry;
+  foundation already depends on it transitively — no extra declaration needed
+
+### 6.3 Accessibility "remove animations" degradation
+
+There is **no** official phone-side Compose guide; verifiable official material:
+
+- Wear Compose provides `LocalReduceMotion` (Wear-only)
+- Common phone-side practice: detect `Settings.Global.ANIMATOR_DURATION_SCALE == 0f` (the system
+  "remove animations" toggle zeroes animation scales); when set, degrade spatial animations to
+  `snap()` or a short `tween`, keep effects (color/opacity) — source level is platform settings
+  semantics, not an M3E spec; see the accessibility section in `recipes/foundations.md`

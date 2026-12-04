@@ -149,6 +149,18 @@ if (open) {
 
 需要自定义手柄时用 `SheetDefaults.DragHandle()`（32×4dp）。
 
+**state 入口**（官方 KDoc）：
+
+| API | 用途 |
+| --- | --- |
+| `rememberModalBottomSheetState()` | `ModalBottomSheet` 的 sheet state |
+| `rememberBottomSheetState()` | 统一入口——KDoc 原文覆盖 `BottomSheet` / `ModalBottomSheet` / `BottomSheetScaffold` 三者 |
+| `rememberBottomSheetScaffoldState()` | 创建 `BottomSheetScaffoldState`（`BottomSheetScaffold` 的整体状态） |
+| `rememberStandardBottomSheetState()` | KDoc 原文："for BottomSheetScaffold"——停靠面板的 sheet state |
+
+⚠️ 1.5.0 起 `BottomSheet` 不再自动移除 `PartiallyExpanded` 锚点，锚点行为由
+`rememberBottomSheetState` 控制（1.5.0 stable 行为说明）。
+
 **手柄有独立的公开组件 `VerticalDragHandle`**（`DragHandle.kt`，358 行），比 `SheetDefaults.DragHandle()`
 多出完整的尺寸/颜色/形状三维配置：
 
