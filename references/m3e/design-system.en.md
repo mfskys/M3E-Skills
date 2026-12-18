@@ -1,11 +1,11 @@
 # Material 3 Expressive Design Language Overview
 
-Verified: **2026-10-23** | Markers: ✅ checked against official text / ⚠️ verify yourself / 🚧 experimental API
+Verified: **2026-12-18** | Markers: ✅ checked against official text / ⚠️ verify yourself / 🚧 experimental API
 
 | Source | Notes |
 | --- | --- |
 | Material Design 3 for Compose (official) ✅ | https://developer.android.com/develop/ui/compose/designsystems/material3 | Page updated 2026-09-08 |
-| Compose Material 3 release notes (official) ✅ | https://developer.android.com/jetpack/androidx/releases/compose-material3 | Page updated 2026-09-09 |
+| Compose Material 3 release notes (official) ✅ | https://developer.android.com/jetpack/androidx/releases/compose-material3 | Page updated 2026-12-16 |
 | `m3.material.io` ⚠️ | CSR SPA — body text cannot be scraped; **spec details require manual review** |
 
 ---
@@ -137,7 +137,7 @@ Official selection table ✅:
 
 ## 8. M3E Adoption Strategy (aggressive track)
 
-> 📌 This project uses **`material3 = 1.5.0-rc01`**, so **the full M3E component set is available**.
+> 📌 This project uses **`material3 = 1.5.0`** (stable since 2026-11-18; `1.6.0-alpha03` optional preview), so **the full M3E component set is available**.
 > See `../version-baseline.md`.
 
 1. **Theme first**: wire the three subsystems via `MaterialTheme` + dynamic color —

@@ -1,18 +1,18 @@
 # M3E 组件清单
 
-核对日期：**2026-10-23**
+核对日期：**2026-12-18**
 来源：Compose Material 3 官方版本说明（https://developer.android.com/jetpack/androidx/releases/compose-material3，
-页面更新 2026-11-04）+ `androidx/androidx` 源码逐文件核对 ✅
+页面更新 2026-12-16）+ `androidx/androidx` 源码逐文件核对 ✅
 
 **读法说明**：括号里的 `alphaNN` 是"该 API 从实验性毕业"的版本。
-`1.4.0` 是当前**稳定线**，`1.5.0-betaNN` 是 **1.5.0 线**。
+`1.5.0` 是当前**稳定线**（2026-11-18 起），`1.6.0-alpha03` 是**预览线**。
 要判断某个组件能否用，先看它在哪条线上。
 
 ---
 
 > 📌 **版本策略**：本项目同时跟踪最新可用线——`material3 = 1.5.0`（2026-11-18 起为正式稳定版，生产首选），
-> 另可选用 `1.6.0-alpha01` 预览未发布改动；因此下文所有"1.5.0 线"组件**都在我们的可用范围内**。
-> 见 `../version-baseline.md`。第 12 节的"采用建议"已按此更新。
+> 另可选用 `1.6.0-alpha03` 预览未发布改动；因此下文所有"1.5.0 线"组件**都在我们的可用范围内**。
+> 见 `../version-baseline.md`。§12 的"采用建议"已按此更新。
 
 ## 一、按钮与操作
 
@@ -37,8 +37,8 @@
 | `LargeFlexibleTopAppBar` | 1.5.0-alpha23 毕业 | 大号 + 可折叠 |
 | `TwoRowsTopAppBar` | 1.5.0-alpha23 毕业 | 双行 |
 | `FlexibleBottomAppBar` | 1.5.0-alpha23 毕业 | 可折叠底部栏 |
-| `FloatingToolbar` | 1.5.0-alpha22 非实验 | 悬浮工具栏 |
-| `AppBarWithSearch` | alpha02 引入 | **替代 `TopSearchBar`** |
+| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar` | 1.5.0-alpha22 非实验 | 悬浮工具栏（没有名为 `FloatingToolbar` 的 composable） |
+| `AppBarWithSearch` | alpha02 引入 | **替代 `TopSearchBar`**；1.5.0 线仍需 `@ExperimentalMaterial3Api` |
 
 > 1.5.0-alpha27：`TopAppBarDefaults` 中 `pinnedScrollBehavior` / `enterAlwaysScrollBehavior`
 > 的**旧重载被移除**；`LocalMotionScheme` 移除，改用 `MaterialTheme.motionScheme`。
@@ -90,7 +90,7 @@
 
 | 组件 | 状态 |
 | --- | --- |
-| 多宽高比 **Carousel** | alpha10 正式支持；alpha28 简化为全局 `carouselParallaxScrollEffect` 修饰符 |
+| 多宽高比 **Carousel** | alpha10 正式支持；alpha28 简化为全局 `carouselParallaxScrollEffect` 修饰符；`1.6.0-alpha03` 该修饰符转稳定并重构（`CarouselParallaxScrollEffectLayoutInfoProvider`） |
 | **Scrim** | alpha15 引入，用于模态组件 |
 | 独立静态 **Sheet** | alpha15 引入 |
 | `ModalBottomSheet` | alpha20：`rememberModalBottomSheetState` / `rememberStandardBottomSheetState` **弃用**，统一为 `rememberBottomSheetState`；alpha09 移除旧的实验性 API |
@@ -117,9 +117,9 @@
 
 | 组件 | 状态 | 要点 |
 | --- | --- | --- |
-| `LoadingIndicator` / `ContainedLoadingIndicator` | 1.5.0 线 | 无参 = 不确定进度；`progress: () -> Float` = 确定进度（lambda 形式避免每帧重组）。**主线源码中仍需 `@ExperimentalMaterial3ExpressiveApi`** |
+| `LoadingIndicator` / `ContainedLoadingIndicator` | 1.5.0 线 | 无参 = 不确定进度；`progress: () -> Float` = 确定进度（lambda 形式避免每帧重组）。**1.5.0 / 1.6.0-alpha03 源码中仍需 `@ExperimentalMaterial3ExpressiveApi`** |
 | `LinearWavyProgressIndicator` / `CircularWavyProgressIndicator` | 1.5.0 线 | 波浪轨道；函数名不是 `WavyProgressIndicator` |
-| `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)` | 1.5.0 线 | 下拉刷新默认指示器 |
+| `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)` | 1.5.0 线 | 下拉刷新默认指示器；**仍需 `@ExperimentalMaterial3ExpressiveApi`** |
 | `ShortNavigationBar` / `ShortNavigationBarItem` | 1.5.0 线 | 紧凑底栏；`NavigationSuiteScaffold` 在 COMPACT 下渲染它 |
 
 ---

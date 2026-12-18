@@ -1,6 +1,6 @@
 # 组件索引：源码 / 官方示例 / 设计规范
 
-核对日期：**2026-12-04**（源码签名沿用 2026-10-23 的验证结果）
+核对日期：**2026-12-18**（源码签名沿用 2026-10-23 的验证结果）
 
 查一个组件时，按 **源码（签名） → 官方 sample（写法） → 设计规范（外观）** 三处定位。
 本文只给**文件名和目录**，不写完整 URL——路径模板见文末，避免链接随重构失效。
@@ -71,7 +71,7 @@
 | `Surface` | `Surface.kt` | `SurfaceSamples.kt` | —（基础组件） |
 | `ListItem` | `ListItem.kt`、`ListItemDefaults.kt` | `ListSamples.kt` | `lists/` |
 | `Scaffold` | `Scaffold.kt` | `ScaffoldSamples.kt` | —（见 `foundations/layout/`） |
-| `ModalBottomSheet` / `BottomSheetScaffold` / `SheetDefaults` | `ModalBottomSheet.kt`、`BottomSheet.kt`、`BottomSheetScaffold.kt`、`SheetDefaults.kt` | `BottomSheetSamples.kt` | `bottom-sheets/`、`side-sheets/` |
+| `ModalBottomSheet` / `BottomSheetScaffold` / `BottomSheetDefaults` | `ModalBottomSheet.kt`、`BottomSheet.kt`、`BottomSheetScaffold.kt`、`SheetDefaults.kt` | `BottomSheetSamples.kt` | `bottom-sheets/`、`side-sheets/` |
 | `AlertDialog` / `BasicAlertDialog` | `AlertDialog.kt` | `AlertDialogSamples.kt` | `dialogs/` |
 | `DropdownMenu` / `ExposedDropdownMenu` | `Menu.kt`、`MenuDefaults.kt`、`ExposedDropdownMenu.kt` | `MenuSamples.kt`、`ExposedDropdownMenuSamples.kt` | `menus/` |
 | `Snackbar` / `SnackbarHost` | `Snackbar.kt`、`SnackbarHost.kt` | —（见 `ScaffoldSamples.kt`） | `snackbar/` |

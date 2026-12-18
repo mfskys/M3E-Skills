@@ -1,6 +1,6 @@
 # Containers — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`Card.kt` + `{Filled,Elevated,Outlined}CardTokens.kt`、`DialogTokens.kt`、
 > `SheetBottomTokens.kt`、`SegmentedMenuTokens.kt`、`MenuTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
@@ -14,12 +14,12 @@
 | Outlined card | `OutlinedCard` | ✅ |
 | 基础对话框 | `AlertDialog` / `BasicAlertDialog` | ✅ |
 | 全屏对话框 | 全屏 `Surface` + `Scaffold`（无专用 composable） | ✅ |
-| 底部面板 | `ModalBottomSheet` / `BottomSheetScaffold` / `SheetDefaults` | ✅ |
+| 底部面板 | `ModalBottomSheet` / `BottomSheetScaffold` / `BottomSheetDefaults` | ✅ |
 | 拖拽手柄 | `VerticalDragHandle` + `VerticalDragHandleDefaults` | ✅ 见 §5.4 |
 | 侧边面板 | **无** `SideSheet` API | 🚫 见 §8 |
 | 标准菜单 | `DropdownMenu` / `ExposedDropdownMenu` / `DropdownMenuGroup` | ✅ |
-| 分段菜单 | `SegmentedMenu`（M3E） | ✅ |
-| 菜单项变体 | `DropdownMenuItem`（3 个重载）/ `CheckableDropdownMenuItem` / `SelectableDropdownMenuItem` | ✅ 见 §5.7 |
+| 分段菜单（M3E 样式） | **没有 `SegmentedMenu` composable**；用 `DropdownMenuGroup` + `MenuDefaults.groupShapes()` / `itemShapes()` 组合 | ✅ 见 §5.5 |
+| 菜单项变体 | `DropdownMenuItem`（普通项）/ `CheckableDropdownMenuItem` / `SelectableDropdownMenuItem` | ✅ 见 §5.7 |
 | 列表项 | `ListItem` / `SegmentedListItem` | ✅ |
 | 滚动条 | `Modifier.nonInteractiveScrollbar` + `NonInteractiveScrollbarDefaults` | ✅ 见 §5.8 |
 
@@ -33,7 +33,7 @@
 | Elevated | `surfaceContainerLow` | **Level1 (1dp)** | `CornerMedium` **12dp** |
 | Outlined | `surface` + 1dp 描边 | **Level0 (0dp)** | `CornerMedium` **12dp** |
 
-三者形状一致，区别只在容器色 / 高度 / 描边。交互态高度会变（拖拽到 `Level3`，聚焦/悬停各有一档）。
+三者形状一致，区别只在容器色 / 高度 / 描边。交互态高度会变：Filled / Outlined 拖拽到 `Level3`，Elevated 拖拽到 `Level4`；聚焦/悬停各有一档。
 
 ### 对话框
 
@@ -61,17 +61,17 @@
 | --- | --- |
 | 分段菜单容器 | `CornerLarge` **16dp**，`Level2` (3dp) |
 | 分段菜单项高 | **44dp** |
-| 分段菜单单项形状 | `CornerMedium`（悬停/按下），选中态 `CornerFull` |
+| 分段菜单单项形状 | 默认 `ItemShape = CornerExtraSmall`（4dp），选中 `ItemSelectedShape = CornerMedium`（12dp）；`CornerMedium` / `CornerFull` 仅用于横向（Horizontal*）变体的 hover/pressed/selected |
 | 分段菜单组内 padding | 4dp |
-| 分段菜单项间距 | 2dp（组内）/ 12dp（项间） |
-| 分段菜单组形状 | `CornerSmall` **8dp** |
+| 分段菜单项间距 | `ItemBetweenSpace = 12dp`；`SegmentedGap = 2dp` 用作 `MenuDefaults.GroupSpacing`（**组间距**，不是组内项间距） |
+| 分段菜单组形状 | `GroupShape = CornerSmall` **8dp** |
 
 ## 2. 形状
 
 - Card：**12dp** 统一圆角（不是 16dp）。
 - Dialog：**28dp**（`CornerExtraLarge`）。
 - Modal bottom sheet：**仅顶部 28dp**；完全展开的最小化态变直角。
-- Segmented menu：16dp 容器 + 8dp 分组 + 项在悬停时 12dp、选中时全圆。
+- 分段菜单：16dp 容器 + 8dp 分组 + 项默认 4dp、选中 12dp（横向变体才用 Full/Medium 的 hover/pressed）。
 
 ## 3. 颜色
 
@@ -137,7 +137,7 @@ OutlinedTextField(isError = invalid, supportingText = { Text("邮箱格式不正
 ### 5.4 底部面板
 
 ```kotlin
-val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 var open by remember { mutableStateOf(false) }
 
 if (open) {
@@ -147,21 +147,23 @@ if (open) {
 }
 ```
 
-需要自定义手柄时用 `SheetDefaults.DragHandle()`（32×4dp）。
+需要自定义手柄时用 `BottomSheetDefaults.DragHandle()`（32×4dp）。
 
-**state 入口**（官方 KDoc）：
+**state 入口**（官方 KDoc；1.5.0 源码）：
 
 | API | 用途 |
 | --- | --- |
-| `rememberModalBottomSheetState()` | `ModalBottomSheet` 的 sheet state |
-| `rememberBottomSheetState()` | 统一入口——KDoc 原文覆盖 `BottomSheet` / `ModalBottomSheet` / `BottomSheetScaffold` 三者 |
-| `rememberBottomSheetScaffoldState()` | 创建 `BottomSheetScaffoldState`（`BottomSheetScaffold` 的整体状态） |
-| `rememberStandardBottomSheetState()` | KDoc 原文："for BottomSheetScaffold"——停靠面板的 sheet state |
+| `rememberModalBottomSheetState()` | ⚠️ 1.5.0 已 `@Deprecated`（旧行为适配；保留给旧代码） |
+| `rememberBottomSheetState(initialValue, enabledValues, confirmValueChange)` | 统一入口——KDoc 原文覆盖 `BottomSheet` / `ModalBottomSheet` / `BottomSheetScaffold` 三者 |
+| `rememberBottomSheetScaffoldState(...)` | 创建 `BottomSheetScaffoldState`（`BottomSheetScaffold` 的整体状态） |
+| `rememberStandardBottomSheetState(...)` | ⚠️ 1.5.0 已 `@Deprecated`（旧 `BottomSheetScaffold` 适配） |
 
-⚠️ 1.5.0 起 `BottomSheet` 不再自动移除 `PartiallyExpanded` 锚点，锚点行为由
-`rememberBottomSheetState` 控制（1.5.0 stable 行为说明）。
+⚠️ 1.5.0 的确定性 behavior 由 `ComposeMaterial3Flags.isBottomSheetPartiallyExpandedDeterministicEnabled = true`
+（默认开启）控制：小尺寸 `ModalBottomSheet` 若 `enabledValues` 含 `PartiallyExpanded`，会收敛到
+`Expanded`；`rememberBottomSheetState` 使用该新路径，而弃用的 `rememberModalBottomSheetState()`
+内部显式关闭了该 flag（沿用旧的小 sheet 自动排除锚点逻辑）。新代码用 `rememberBottomSheetState`。
 
-**手柄有独立的公开组件 `VerticalDragHandle`**（`DragHandle.kt`，358 行），比 `SheetDefaults.DragHandle()`
+**手柄有独立的公开组件 `VerticalDragHandle`**（`DragHandle.kt`，358 行），比 `BottomSheetDefaults.DragHandle()`
 多出完整的尺寸/颜色/形状三维配置：
 
 ```kotlin
@@ -180,7 +182,7 @@ VerticalDragHandle(
 
 **尺寸不是 32×4dp。** 它和 bottom sheet 顶部那个横条手柄完全是两回事：
 
-| | `SheetDefaults.DragHandle()` | `VerticalDragHandle` |
+| | `BottomSheetDefaults.DragHandle()` | `VerticalDragHandle` |
 | --- | --- | --- |
 | 形态 | **横向胶囊** | **竖向细条** |
 | 静止 | 32dp × 4dp | **4dp × 48dp** |
@@ -211,52 +213,54 @@ Box {
 
 ```kotlin
 ListItem(
-    headlineContent = { Text("标题") },
+    content = { Text("标题") },
     supportingContent = { Text("副标题") },
     leadingContent = { Icon(Icons.Filled.Person, contentDescription = null) },
     trailingContent = { Icon(Icons.Filled.MoreVert, contentDescription = "更多") },
 )
 
-// 分段列表项：多段内容各自成块，段与段之间有形状分隔
+// 分段列表项：多段内容各自成块，段与段之间有形状分隔；shapes 必填
 SegmentedListItem(
-    headlineContent = { Text("标题") },
+    shapes = ListItemDefaults.segmentedShapes(),
+    content = { Text("标题") },
     supportingContent = { Text("副标题") },
     leadingContent = { Icon(Icons.Filled.Person, contentDescription = null) },
     trailingContent = { Icon(Icons.Filled.MoreVert, contentDescription = "更多") },
 )
 ```
 
-### 5.7 菜单项：`DropdownMenuItem` 有三个重载
+### 5.7 菜单项：普通项 + Checkable / Selectable（旧的 checked/selected 重载已隐藏）
 
-不是三个不同组件，是**同一个名字**按参数区分（`api/current.txt` 里被编译成
-`DropdownMenuItem` / `DropdownMenuItemChecked` / `DropdownMenuItemSelected` 三个符号）：
+不是两个不同组件：普通动作项用 `DropdownMenuItem`；带勾选/选中语义的项用
+**`CheckableDropdownMenuItem`** 与 **`SelectableDropdownMenuItem`**（`shapes: MenuItemShapes`
+必填）。旧的 `DropdownMenuItem(checked = …, shapes = …)` / `DropdownMenuItem(selected = …, shapes = …)`
+重载在 1.5.0 标为 `@Deprecated(level = DeprecationLevel.HIDDEN)`，源码不可用，不要再用：
 
 ```kotlin
 // ① 普通动作项
 DropdownMenuItem(onClick = { }, text = { Text("重命名") })
 
 // ② 可勾选（checked + onCheckedChange，带勾选语义）
-DropdownMenuItem(
+CheckableDropdownMenuItem(
     checked = checked,
     onCheckedChange = { checked = it },
+    shapes = MenuDefaults.itemShapes(),
     text = { Text("显示网格") },
     leadingIcon = { Icon(Icons.Filled.GridView, null) },
     checkedLeadingIcon = { Icon(Icons.Filled.Check, null) },   // 勾选时替换前导图标
 )
 
 // ③ 选中态（selected + onClick，点击仍触发动作）
-DropdownMenuItem(
+SelectableDropdownMenuItem(
     selected = selected,
     onClick = { selected = true },
+    shapes = MenuDefaults.itemShapes(),
     text = { Text("按日期排序") },
     selectedLeadingIcon = { Icon(Icons.Filled.Check, null) },
 )
 ```
 
-`CheckableDropdownMenuItem(...)` 与 ②、`SelectableDropdownMenuItem(...)` 与 ③ **参数完全一致**，
-是并存的别名。用哪个都行，但别在同一份代码里混用两种写法。
-
-菜单分组与新弹窗：
+菜单分组与新弹窗（`DropdownMenuGroup` 的 `shapes` 必填）：
 
 ```kotlin
 DropdownMenuPopup(
@@ -264,7 +268,7 @@ DropdownMenuPopup(
     onDismissRequest = { expanded = false },
     popupPositionProvider = /* DropdownMenuPopupPositionProvider */,
 ) {
-    DropdownMenuGroup(shapes = MenuDefaults.shapes()) {
+    DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
         DropdownMenuItem(onClick = { }, text = { Text("复制") })
         DropdownMenuItem(onClick = { }, text = { Text("粘贴") })
     }
@@ -376,8 +380,8 @@ LazyColumn(
 | Scrim | 点击遮罩关闭的行为要和 `onDismissRequest` 一致 |
 | Sheet | 读屏应能识别"底部面板"；拖拽手柄需要可操作语义 |
 | Card | 可点击卡片必须有 `onClick` 语义（否则读屏不认为是按钮） |
-| Menu | `DropdownMenuItem` 自带 `Role.MenuItem`；不要用裸 `Text` 拼菜单 |
-| ListItem | `headlineContent` 必须存在；行内图标给 `contentDescription` 或 `null` |
+| Menu | `DropdownMenuItem` 的语义角色分别是 `Role.Button` / `Role.Checkbox` / `Role.RadioButton`（没有 `Role.MenuItem`）；不要用裸 `Text` 拼菜单 |
+| ListItem | `content` 必须存在（旧 `headlineContent` 重载已弃用）；行内图标给 `contentDescription` 或 `null` |
 | 对比度 | 卡片内容与容器 ≥ 4.5:1；描边 ≥ 3:1 |
 | 触控目标 | 菜单项、列表项都 ≥ 48dp（44dp 的分段菜单项要补足） |
 
@@ -403,7 +407,7 @@ LazyColumn(
 9. **滚动条必须判空**：`listState.scrollIndicatorState` 类型是 `ScrollIndicatorState?`，
    而 `Modifier.nonInteractiveScrollbar` 的第一个参数非空。直接传会编译失败。
 10. **滚动条不可拖拽**。它是纯视觉的（`nonInteractive`），想拖拽得自己实现 pointerInput。
-11. `DropdownMenuItem` 的三个重载靠**参数名**区分：`onClick` / `checked + onCheckedChange` /
-    `selected + onClick`。传错组合会匹配到不想用的那个，或直接编译失败。
-12. 菜单默认值对象是 **`MenuDefaults`**，没有 `MenuItemDefaults` / `MenuGroupDefaults`。
-13. `SegmentedListItem` 与 `ListItem` 参数一致，但外观是分段块状；别在有分隔线的紧凑列表里用它。
+11. 菜单项按语义选：普通 `DropdownMenuItem`、可勾选 `CheckableDropdownMenuItem`、可选中
+    `SelectableDropdownMenuItem` —— 后两者 `shapes` 必填；旧 `DropdownMenuItem(checked/selected, shapes=…)` 是 HIDDEN 弃用重载，源码不可见。
+12. 菜单默认值对象是 **`MenuDefaults`**，没有 `MenuItemDefaults` / `MenuGroupDefaults`；`DropdownMenuGroup` 用 `MenuDefaults.groupShapes()`，条目用 `MenuDefaults.itemShapes()`。
+13. `SegmentedListItem` 需要必填 `shapes`（如 `ListItemDefaults.segmentedShapes()`），主内容参数也叫 `content` 而不是 `headlineContent`；外观是分段块状，别在有分隔线的紧凑列表里用它。

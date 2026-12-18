@@ -1,8 +1,8 @@
 # M3E 颜色 / 排版 / 形状
 
-核对日期：**2026-10-23**
+核对日期：**2026-12-18**
 来源：Compose 中的 Material Design 3（官方，页面更新 2026-09-08）✅ +
-Compose Material 3 版本说明（页面更新 2026-09-09）✅
+Compose Material 3 版本说明（页面更新 2026-12-16）✅
 
 ---
 
@@ -46,7 +46,7 @@ Compose Material 3 版本说明（页面更新 2026-09-09）✅
 | 1.3.0 | 组件默认使用 **`SurfaceContainer` 变体，不再受色调海拔影响** | 旧版靠 `tonalElevation` 拉开的层级差会消失，需改用正确的 `surfaceContainer` 角色 |
 | 1.3.0 | 焦点态叠加层改为 **0.1f**；`lightColorScheme`/`darkColorScheme` 的 Surface 与背景色微调 | 视觉回归时先怀疑这里 |
 | 1.4.0 | `NavigationBarItem` / `NavigationRailItem` 选中标签色从 **`onSurface` → `secondary`** | 需恢复时手动设 `selectedTextColor = MaterialTheme.colorScheme.onSurface` |
-| 1.5.0-alpha18 | 新增 `expressiveLightColorScheme` | alpha，谨慎采用 |
+| 1.5.0-alpha18 | 新增 `expressiveLightColorScheme`；1.5.0 稳定版已正式可用，无需实验 opt-in |
 
 ---
 
@@ -74,8 +74,9 @@ Compose Material 3 版本说明（页面更新 2026-09-09）✅
 
 | 项 | 说明 |
 | --- | --- |
-| **M3 `Typography` 没有 `defaultFontFamily`** | 与 M2 不同，必须**逐个 `TextStyle`** 设置 `fontFamily` ✅ |
+| **`Typography` 没有 `defaultFontFamily` 属性** | 与 M2 不同，要统一字体族用 `Typography(fontFamily = …)` 构造器重载（覆盖全部基础与 emphasized 样式），或逐个 `TextStyle` 设置 `fontFamily` ✅ |
 | 1.2.0-alpha03 起 | `includeFontPadding` 默认 **`false`**；行高样式改为 `Trim.None` + `Alignment.Center` ✅ |
+| 1.6.0-alpha03 起 | 仅在传入基础样式时，`*Emphasized` 样式改按 M3 强调字阶派生，不再复制对应基础样式（影响默认 `MaterialTheme` 与 `TimePicker` 的滚动字段）；自定义请显式传入，或用 `Typography(fontFamily = ...)` 统一字体族 ✅ |
 | 动态尺寸类别 | 同一字阶在不同设备上下文**可分配不同值**（如手机 vs 平板），是 M3 跨设备缩放的基础 ✅ |
 | 可变字体轴 | M3E 的排版更简单，靠**可变字体轴**增强表现力 ⚠️（来自 Wear 文档的 M3E 描述，移动侧规范细节待查） |
 | font variation settings | Compose 1.12 起可下载字体支持 **font variation settings** ✅ |
@@ -106,13 +107,14 @@ Compose Material 3 版本说明（页面更新 2026-09-09）✅
 - M3E 把**形状**提升为重要的表现手段（形状对形状的过渡/形变）。
 - 规范侧的"35 种形状集"等细节 ⚠️ 需在 `m3.material.io` 的 Shape 章节确认。
 - Compose 侧相关能力：
-  - `MaterialShapes`（形状集合）与 `MaterialShapes.toShape()` 等 API 属较新版本能力，
-    **使用前先确认当前 `material3` 版本是否包含** ⚠️；
+  - `MaterialShapes`（35 个 `RoundedPolygon` 预设）与 `RoundedPolygon.toShape()` / `.toPath()`
+    在 1.5.0 / 1.6.0-alpha03 仍需 `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`；
+    `toShape()` / `toPath()` 是 `@Composable` 扩展函数（详见 `../recipes/shapes.md`）✅；
   - 1.4.0-alpha01 起 `AnimatedPane` 支持形状（伴随窗格转场做形变）✅。
 
 ## 3.3 实践约定
 
-- **只用主题里的五档**，不在业务代码里写 `RoundedCornerShape(7.dp)` 之类的魔法值。
+- **只用主题里的八档**，不在业务代码里写 `RoundedCornerShape(7.dp)` 之类的魔法值。
 - 组件级自定义通过 `XxxDefaults.shape` / 组件参数覆盖，不修改全局 `MaterialTheme.shapes`。
 - 需要形变动画时，用 `animate*AsState` 配合 `Shape` 类型的插值，不要在每次重组时新建 `Shape` 对象。
 

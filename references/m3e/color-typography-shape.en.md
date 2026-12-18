@@ -1,8 +1,8 @@
 # M3E Color / Typography / Shape
 
-Verified: **2026-10-23**
+Verified: **2026-12-18**
 Sources: Material Design 3 for Compose (official, page updated 2026-09-08) ✅ +
-Compose Material 3 release notes (page updated 2026-09-09) ✅
+Compose Material 3 release notes (page updated 2026-12-16) ✅
 
 ---
 
@@ -46,7 +46,7 @@ Official **Material Theme Builder** generates and exports Compose code from bran
 | 1.3.0 | Components default to **`SurfaceContainer` variants, no longer affected by tonal elevation** | Hierarchy previously created via `tonalElevation` disappears; use correct `surfaceContainer` roles |
 | 1.3.0 | Focus overlay **0.1f**; Surface/background tweaks in `lightColorScheme`/`darkColorScheme` | Suspect this first on visual regressions |
 | 1.4.0 | `NavigationBarItem` / `NavigationRailItem` selected label **`onSurface` → `secondary`** | To restore: set `selectedTextColor = MaterialTheme.colorScheme.onSurface` manually |
-| 1.5.0-alpha18 | Adds `expressiveLightColorScheme` | Alpha — adopt carefully |
+| 1.5.0-alpha18 | Adds `expressiveLightColorScheme`; stable and non-experimental on the 1.5.0 line |
 
 ---
 
@@ -75,8 +75,9 @@ Access: `MaterialTheme.typography.titleLarge`.
 
 | Item | Notes |
 | --- | --- |
-| **M3 `Typography` has no `defaultFontFamily`** | Unlike M2, set `fontFamily` **on each `TextStyle`** ✅ |
+| **M3 `Typography` has no `defaultFontFamily` property** | Unlike M2, use the `Typography(fontFamily = …)` constructor overload for a family across all baseline + emphasized styles, or set `fontFamily` **on each `TextStyle`** ✅ |
 | Since 1.2.0-alpha03 | `includeFontPadding` defaults to **`false`**; line-height styles use `Trim.None` + `Alignment.Center` ✅ |
+| Since 1.6.0-alpha03 | When only baseline styles are passed, `*Emphasized` styles derive from the M3 emphasized type scale instead of copying the matching baseline style (affects default `MaterialTheme` and `TimePicker`'s scroll field); pass emphasized styles explicitly or use `Typography(fontFamily = ...)` for a shared family ✅ |
 | Dynamic size categories | Same step **may resolve differently** per device context (phone vs tablet) — basis of M3 cross-device scaling ✅ |
 | Variable font axes | M3E typography is simpler, expressive via **variable font axes** ⚠️ (from Wear M3E description; mobile-side details TBD) |
 | font variation settings | From Compose 1.12, downloadable fonts support **font variation settings** ✅ |
@@ -107,13 +108,14 @@ Access: `MaterialTheme.shapes.medium`, or override per component.
 - M3E elevates **shape** as a primary expressive tool (shape-to-shape morphs/transitions).
 - Spec-side details like the "35 shape set" ⚠️ must be confirmed on `m3.material.io` Shape chapter.
 - Compose-side capabilities:
-  - `MaterialShapes` (shape collections) and `MaterialShapes.toShape()` etc. are newer APIs —
-    **verify your `material3` version includes them before use** ⚠️;
+  - `MaterialShapes` (35 `RoundedPolygon` presets) and `RoundedPolygon.toShape()` / `.toPath()`
+    still require `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` in 1.5.0 / 1.6.0-alpha03;
+    `toShape()` / `toPath()` are `@Composable` extension functions (see `../recipes/shapes.md`) ✅;
   - From 1.4.0-alpha01, `AnimatedPane` supports shapes (morphs with pane transitions) ✅.
 
 ## 3.3 Practice rules
 
-- **Only use the five theme steps**; never write magic values like `RoundedCornerShape(7.dp)` in business code.
+- **Only use the eight theme steps**; never write magic values like `RoundedCornerShape(7.dp)` in business code.
 - Component-level customization goes through `XxxDefaults.shape` / component params, not global `MaterialTheme.shapes`.
 - For morph animations, use `animate*AsState` with `Shape` interpolation; do not allocate new `Shape` objects on every recomposition.
 

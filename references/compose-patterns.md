@@ -23,7 +23,7 @@ val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
     largeIncreased = RoundedCornerShape(20.dp),        // M3E
     extraLargeIncreased = RoundedCornerShape(32.dp),   // M3E
-    extraExtraLarge = RoundedCornerShape(36.dp),       // M3E
+    extraExtraLarge = RoundedCornerShape(48.dp),       // M3E
 )
 
 // ui/theme/Theme.kt
@@ -82,7 +82,7 @@ fun HomeScreen() {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(count = 50) { index -> ListItem(headlineContent = { Text("Item $index") }) }
+            items(count = 50) { index -> ListItem(content = { Text("Item $index") }) }
         }
     }
 }
@@ -227,7 +227,7 @@ fun SortButtonGroup(selected: Int, onSelect: (Int) -> Unit) {
 }
 ```
 
-`ButtonGroupScope` 只有三个 DSL 方法，别去别处找：
+`ButtonGroupScope` 有三个 item DSL 方法（外加 `Modifier.weight`、两个 `Modifier.animateWidth` 重载与 `Modifier.align`）：
 
 | 方法 | 用途 |
 | --- | --- |
@@ -388,18 +388,25 @@ fun SearchScreen() {
 ## 8. 加载与下拉刷新
 
 ```kotlin
-// 不确定进度
-LoadingIndicator()
-ContainedLoadingIndicator()
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ProgressDemo(animatedProgress: Float) {
+    // 不确定进度
+    LoadingIndicator()
+    ContainedLoadingIndicator()
 
-// 确定进度：progress 必须是 lambda，避免每帧重组
-LoadingIndicator(progress = { animatedProgress })
-ContainedLoadingIndicator(progress = { animatedProgress })
+    // 确定进度：progress 必须是 lambda，避免每帧重组
+    LoadingIndicator(progress = { animatedProgress })
+    ContainedLoadingIndicator(progress = { animatedProgress })
 
-// 波浪进度（M3E 视觉）
-LinearWavyProgressIndicator(progress = { animatedProgress })
-CircularWavyProgressIndicator(progress = { animatedProgress })
+    // 波浪进度（M3E 视觉）
+    LinearWavyProgressIndicator(progress = { animatedProgress })
+    CircularWavyProgressIndicator(progress = { animatedProgress })
+}
 ```
+
+`LoadingIndicator` / `ContainedLoadingIndicator` 在 1.5.0 与 1.6.0-alpha03 源码中仍需
+`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`；`PullToRefreshDefaults.LoadingIndicator` 同样需要。
 
 下拉刷新用 `Modifier.pullToRefresh(state, isRefreshing, onRefresh)` +
 `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)`，并且**在 TopAppBar 里放一个
@@ -420,7 +427,7 @@ Card(
     ),
 ) {
     ListItem(
-        headlineContent = { Text("Dinner club") },
+        content = { Text("Dinner club") },
         supportingContent = { Text("Wed · 7:00 PM") },
         leadingContent = { Icon(Icons.Outlined.DateRange, contentDescription = null) },
     )

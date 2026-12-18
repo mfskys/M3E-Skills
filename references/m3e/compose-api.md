@@ -1,15 +1,15 @@
 # M3E 在 Compose 中的 API 与迁移
 
-核对日期：**2026-10-23**
-来源：Compose Material 3 官方版本说明（页面更新 2026-10-21）✅ +
+核对日期：**2026-12-18**
+来源：Compose Material 3 官方版本说明（页面更新 2026-12-16）✅ +
 Compose 中的 Material Design 3（页面更新 2026-10-19）✅ +
 `androidx/androidx` 源码（`androidx-main`，逐文件核对）✅
 
 ---
 
 > 📌 **版本策略**：本项目**采用最新版本（含 Alpha/Beta/RC）**——
-> 即 `material3 = 1.5.0`（稳定版；另可选 `1.6.0-alpha01` 预览），见 `../version-baseline.md`。
-> 本文件中"稳定线（1.4.0）"的表述只是**官方通道状态说明**，不代表我们的选择。
+> 即 `material3 = 1.5.0`（稳定版；另可选 `1.6.0-alpha03` 预览），见 `../version-baseline.md`。
+> 本文件中"旧稳定线（1.4.0）"的表述只是**历史通道说明**；当前稳定线是 `1.5.0`。
 
 ## 一、版本门槛速查
 
@@ -19,24 +19,24 @@ Compose 中的 Material Design 3（页面更新 2026-10-19）✅ +
 | 动态取色（`dynamicLightColorScheme` 等） | M3 早期，需 **API 31+** | ✅ 稳定 |
 | 组件动画切换到 `MotionScheme` | **1.4.0** | ✅ 稳定 |
 | `MotionScheme.standard()` / `expressive()` | 1.4.0-alpha02 起（由 `standardMotionScheme`/`expressiveMotionScheme` 重命名） | 随版本 |
-| `MaterialExpressiveTheme`、`expressiveLightColorScheme` | 1.5.0-alpha18 | ⚠️ 1.5.0 线 |
+| `MaterialExpressiveTheme`、`expressiveLightColorScheme` | 1.5.0-alpha18 | ✅ 1.5.0 稳定（无实验 opt-in） |
 | `ToggleButton` / FAB Menu | 1.4.0-alpha19 | ⚠️ 1.5.0 线 |
 | `ButtonGroup` | 1.4.0-alpha22 | ⚠️ 1.5.0 线 |
 | `SplitButtonLayout`（**没有 `SplitButton`**） | 1.4.0-alpha20 | ⚠️ 1.5.0 线 |
 | Flexible TopAppBar 系列 / `FlexibleBottomAppBar` | 1.5.0-alpha23 | ⚠️ 1.5.0 线 |
-| `FloatingToolbar` | 1.5.0-alpha22 | ⚠️ 1.5.0 线 |
+| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar`（无 `FloatingToolbar` composable） | 1.5.0-alpha22 | ⚠️ 1.5.0 线 |
 | `SearchBarState` + slot 版 `SearchBar` | 1.5.0-alpha24 | ⚠️ 1.5.0 线 |
-| `carouselParallaxScrollEffect` | 1.5.0-alpha28 | ⚠️ 1.5.0 线 |
+| `carouselParallaxScrollEffect` | 1.5.0-alpha28 引入；1.6.0-alpha03 转稳定并重构 API | 1.5.0 线 / 1.6.0 预览线稳定 |
 | `material3-ripple` | 1.5.0-alpha24 | ⚠️ 1.5.0 线（独立库） |
 | `PolygonShape` 就地 transform API | 1.5.0-beta01 | ⚠️ 1.5.0 线 |
 | `CarouselDefaults.ItemSpacing` / `.ContentPadding` | 1.5.0-beta01 | ⚠️ 1.5.0 线 |
 
-**关键结论**：**M3E 的完整组件集目前只在 1.5.0 线**（该线已于 2026-10-07 进入 beta）。
-稳定线（1.4.0）提供的是"M3 + MotionScheme + 部分 Expressive"，不包含全套 M3E 新组件。
+**关键结论**：**M3E 的完整组件集在 1.5.0 稳定线**（2026-11-18 起正式稳定；另有 1.6.0-alpha03 预览）。
+旧稳定线（1.4.0）提供的是"M3 + MotionScheme + 部分 Expressive"，不包含全套 M3E 新组件。
 
 ---
 
-## 二、稳定线（1.4.0）的破坏性变更
+## 二、旧稳定线（1.4.0）的破坏性变更
 
 | 变更 | 影响与处理 |
 | --- | --- |
@@ -52,13 +52,13 @@ Compose 中的 Material Design 3（页面更新 2026-10-19）✅ +
 
 ```
 1. 锁定版本策略
-   ├─ 稳：material3 = 1.4.0（BOM 决定），只用稳定组件 + MotionScheme
-   └─ 全：material3 = 1.5.0-betaNN（compose-bom-alpha 已覆盖 material3，一般无需单独写版本）
+   ├─ 稳：material3 = 1.5.0（BOM 2026.12.00）
+   └─ 预览：material3 = 1.6.0-alpha03（compose-bom-alpha 2026.12.01）
 
 2. 主题层
    ├─ 浅/深色 ColorScheme（Material Theme Builder 生成 Color.kt / Theme.kt）
    ├─ 动态取色：API 31+ 判断 + 回退
-   └─ （可选）MaterialExpressiveTheme + expressiveLightColorScheme ⚠️alpha
+   └─ （可选）MaterialExpressiveTheme + expressiveLightColorScheme（1.5.0 起稳定可用）
 
 3. 动效层
    └─ 所有自定义动画改从 MaterialTheme.motionScheme 取 spec
@@ -70,7 +70,7 @@ Compose 中的 Material Design 3（页面更新 2026-10-19）✅ +
 
 5. 组件层（渐进）
    ├─ 先替换：TopAppBar → Flexible 系列、SearchBar → slot 版、底部栏
-   └─ 再新增：ToggleButton / ButtonGroup / SplitButton / FAB Menu / Carousel
+   └─ 再新增：ToggleButton / ButtonGroup / SplitButtonLayout / FAB Menu / Carousel
 
 6. 校验
    ├─ 深色模式 + 动态取色 + 大字号
@@ -87,11 +87,11 @@ Compose 中的 Material Design 3（页面更新 2026-10-19）✅ +
 | 版本 | 变动 |
 | --- | --- |
 | beta01 | `TopAppBarDefaults.enterAlwaysScrollBehavior` 的 `reverseLayout` 重载以弃用形式恢复；`SliderState` 的 `DraggableState` 恢复（二进制兼容）；`PolygonShape` 改为就地 `transform {}` / `copy()`，`CornerRounding` 上移并新增 `dp()` / `fraction()`；`HorizontalCenteredHeroCarousel` 的 `maxItemWidth` → `preferredItemWidth`；新增 `CarouselDefaults.ItemSpacing` / `.ContentPadding` |
-| alpha29 | **源码破坏**：`Slider`/`RangeSlider` 的 `onValueChange` 变为**必填**且参数顺序变化；`TimeInput`/`DateInput` 改用新 `TextFieldState` 文本字段 API |
+| alpha29 | **源码破坏**：`Slider`/`RangeSlider` 的 `onValueChange` 变为**必填**且参数顺序变化（`TimeInput` 仍用 `TimePickerState`，日期输入无公开 `DateInput` composable） |
 | alpha28 | `Slider`/`RangeSlider` 无状态重载弃用；`RangeSliderState` 字段重命名 |
 | alpha27 | `TopAppBarDefaults` 旧 scrollBehavior 重载移除；`LocalMotionScheme` 移除；`RichTimePickerDialog` → `VibrantTimePickerDialog` |
 | alpha26 | `ExposedDropdownMenu` 改为扩展函数（**需改 import**） |
-| alpha25 | `TonalToggleButton` → `FilledTonalToggleButton`；ComponentOverride API 移除；`SplitButtonLayout` 弃用 |
+| alpha25 | `TonalToggleButton` → `FilledTonalToggleButton`；ComponentOverride API 移除（alpha25 公告曾称弃用 `SplitButtonLayout` 改用 `SplitButton`，但 1.5.0 最终源码未弃用 `SplitButtonLayout`，也不存在 `SplitButton` composable） |
 | alpha24 | `SearchBarState` 稳定；`material3-ripple` 新库 |
 | alpha23 | ComponentOverride API 移除；Expressive AppBar 毕业；`TextFieldLabelPosition.Attached` 弃用 |
 | alpha20 | BottomSheet remember 系列统一 |
@@ -158,9 +158,9 @@ animateFloatAsState(targetValue = target, animationSpec = spec)
 | 原待核对项 | 结论 |
 | --- | --- |
 | `MotionScheme` 签名与 token | ✅ 是 interface：`standard()` / `expressive()` + `default` / `fast` / `slow` × `Spatial` / `Effects` 六个 spec 方法；token 在 `MotionSchemeKeyTokens` |
-| `MaterialShapes` / 形状形变 | ✅ `MaterialShapes` 提供 35 个 `RoundedPolygon` 预设 + `toShape()` / `toPath()`；`PolygonShape` 在 **`androidx.compose.foundation.shape`**，用 `transform { }` / `copy()` |
+| `MaterialShapes` / 形状形变 | ✅ `MaterialShapes` 提供 35 个 `RoundedPolygon` 预设 + `toShape()` / `toPath()`（二者是 `@Composable` 的 `RoundedPolygon` / `Morph` 扩展；`MaterialShapes` 与扩展仍需 `@ExperimentalMaterial3ExpressiveApi`）；`PolygonShape` 在 **`androidx.compose.foundation.shape`**，用 `transform { }` / `copy()` |
 | `LoadingIndicator` 归属 | ✅ 在 `androidx.compose.material3`：`LoadingIndicator` / `ContainedLoadingIndicator`，`progress: () -> Float`；主线仍需 `@ExperimentalMaterial3ExpressiveApi` |
 | `m3.material.io` 规格表 | ⚠️ 站点需 JS 渲染；以 `references/recipes/` 镜像为准，镜像不含动态规格表数值 |
 
-仍需编译器确认：`NavigationSuiteScaffold` 的新版 `navigationItems` + `NavigationSuiteItem` API
-在 1.5.0-rc01 是否可用（`androidx-main` 已有；发布通道以编译结果为准）。
+`NavigationSuiteScaffold` 的新版 `navigationItems` + `NavigationSuiteItem` API
+已在 `material3-adaptive-navigation-suite:1.5.0` 源码中确认可用。

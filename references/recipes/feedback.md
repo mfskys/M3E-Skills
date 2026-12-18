@@ -1,6 +1,6 @@
 # Feedback & Indicators — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`ProgressIndicatorTokens.kt`、`{Linear,Circular}ProgressIndicatorTokens.kt`、
 > `LoadingIndicatorTokens.kt`、`SnackbarTokens.kt`、`{Plain,Rich}TooltipTokens.kt`、`BadgeTokens.kt`、`DividerTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
@@ -107,8 +107,8 @@
 | 元素 | 颜色 |
 | --- | --- |
 | Linear/Circular 已进度 | `primary` |
-| 轨道 | `secondaryContainer`（线性）/ `surfaceContainerHighest`（部分场景） |
-| Loading indicator | `primary` 或 `primaryContainer` |
+| 轨道 | `secondaryContainer`（确定态线/圆）；圆形不定态轨道为透明 |
+| Loading indicator | 独立：`primary`；容器内：容器 `primaryContainer` / 指示器 `onPrimaryContainer` |
 | Snackbar 容器/文字 | `inverseSurface` / `inverseOnSurface` |
 | Snackbar 动作 | `inversePrimary` |
 | Tooltip（Plain） | `inverseSurface` / `inverseOnSurface` |
@@ -137,19 +137,27 @@ LinearWavyProgressIndicator(progress = { 0.6f })
 CircularWavyProgressIndicator(progress = { 0.6f })
 ```
 
-波浪变体与普通变体**参数一致**，只是外观带振幅。整个产品**只用一种**（官方要求同一流程用同一变体）。
+波浪变体共享 `progress: () -> Float` 入口，但**参数并不一致**：普通进度用
+`strokeCap` / `gapSize` / `drawStopIndicator`（线性）或 `strokeWidth` / `strokeCap` / `gapSize`；
+波浪用 `stroke` / `trackStroke` / `gapSize` / `stopSize` / `amplitude` / `wavelength` / `waveSpeed`
+（详见 `m3e-api-signatures.md` §9 与源码）。整个产品**只用一种**（官方要求同一流程用同一变体）。
 
 ### 5.3 加载指示器
 
 ```kotlin
-// 独立使用
-LoadingIndicator()
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun IndeterminateLoaders() {
+    // 独立使用
+    LoadingIndicator()
 
-// 塞进按钮/卡片内部
-ContainedLoadingIndicator()
+    // 塞进按钮/卡片内部
+    ContainedLoadingIndicator()
+}
 ```
 
-M3E 里这两个**不再需要 opt-in**（1.5.0-rc01）。
+`LoadingIndicator` / `ContainedLoadingIndicator` 在 1.5.0 与 1.6.0-alpha03 源码中**仍需要**
+`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`；无参重载是不确定进度，传 `progress = { … }` 是确定进度。
 
 ### 5.4 Snackbar
 
@@ -175,14 +183,21 @@ Scaffold(
 ### 5.5 Tooltip
 
 ```kotlin
-TooltipBox(
-    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-    tooltip = { PlainTooltip { Text("添加收藏") } },
-    state = rememberTooltipState(),
-) {
-    IconButton(onClick = {}) { Icon(Icons.Filled.Favorite, "收藏") }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FavoriteTooltip(favorite: Boolean, onToggle: (Boolean) -> Unit) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text("添加收藏") } },
+        state = rememberTooltipState(),
+    ) {
+        IconButton(onClick = {}) { Icon(Icons.Filled.Favorite, "收藏") }
+    }
 }
 ```
+
+`TooltipBox` / `PlainTooltip` / `RichTooltip` 在 1.5.0 线仍需 `@OptIn(ExperimentalMaterial3Api::class)`；
+旧 `rememberPlainTooltipPositionProvider()` 已弃用，改用 `rememberTooltipPositionProvider()`。
 
 ### 5.6 Badge
 

@@ -1,6 +1,6 @@
 # Text Fields — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`FilledTextFieldTokens.kt`、`OutlinedTextFieldTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | Filled | `TextField` | ✅ | 顶部圆角 + 下划线指示器 |
 | Outlined | `OutlinedTextField` | ✅ | 全圆角 + 四周描边 |
-| 密码 | `SecureTextField` / `OutlinedSecureTextField` | ✅ | 自带可见性切换 |
+| 密码 | `SecureTextField` / `OutlinedSecureTextField` | ✅ | 仅 `trailingIcon` 插槽，需自己接可见性切换 |
 | 滚动选择 | `ScrollField` | ✅ | 滚轮式选择器，M3E 新增 |
 | 搜索 | `SearchBar` / `AppBarWithSearch` | ✅ | 见 §5.5 |
 
@@ -21,13 +21,13 @@
 | value-based（经典） | `TextField(value: String, onValueChange: (String) -> Unit, ...)` | 简单表单可用 |
 | state-based（新） | `TextField(state: TextFieldState, ...)` | **优先**；支持异步校验、`InputTransformation` |
 
-M3E 起 `DateInput` / `TimeInput` 已经迁到 state-based 的 text-field API。
+⚠️ `DateInput` / `TimeInput` 并未迁移到 state-based text-field API：源码没有公开 `DateInput` composable（日期输入用 `DatePicker` + `DisplayMode.Input`），`TimeInput` 仍用 `TimePickerState`。
 
 ## 1. 尺寸矩阵（源码 token）
 
 | Token | Filled | Outlined |
 | --- | --- | --- |
-| `ContainerHeight` | 56dp（由内容撑开） | **56dp** |
+| `ContainerHeight` | 56dp（`TextFieldDefaults.MinHeight`，无独立 token） | **56dp** |
 | `ContainerShape` | **`CornerExtraSmallTop`**（仅顶部 4dp 圆角） | **`CornerExtraSmall`**（全 4dp） |
 | 指示器 / 描边（静止） | 1dp 下划线 | 1dp 描边 |
 | 指示器 / 描边（聚焦） | **2dp** | **2dp** |
@@ -92,7 +92,7 @@ TextField(
     label = { Text("Email") },
     supportingText = { Text("我们会发送确认邮件") },
     isError = false,
-    singleLine = true,
+    lineLimits = TextFieldLineLimits.SingleLine,   // state-based 重载没有 singleLine 参数
 )
 ```
 
@@ -134,22 +134,32 @@ OutlinedTextField(
 )
 ```
 
-`SecureTextField` 可省掉这套手写逻辑。
+`SecureTextField` 没有内置的可见性切换按钮（只有 `trailingIcon` 插槽、`textObfuscationMode` 与
+`textObfuscationCharacter` 参数，默认模式为 `TextObfuscationMode.System`），仍需自己维护
+`visible` 状态与 `trailingIcon` 按钮。
 
 ### 5.5 搜索
 
 ```kotlin
-// 顶部搜索栏（M3E）
-AppBarWithSearch(
-    state = rememberSearchBarState(),
-    inputField = {
-        SearchBarDefaults.InputField(
-            searchBarState = rememberSearchBarState(),
-            textFieldState = rememberTextFieldState(),
-            onSearch = { },
-        )
-    },
-) { /* 结果区 */ }
+// 顶部搜索栏（M3E；1.5.0 仍需 @OptIn(ExperimentalMaterial3Api::class)）
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopSearch() {
+    val searchState = rememberSearchBarState()
+    val inputState = rememberTextFieldState()
+
+    AppBarWithSearch(
+        state = searchState,
+        inputField = {
+            SearchBarDefaults.InputField(
+                searchBarState = searchState,          // 必须与 AppBarWithSearch 共用同一个 state
+                textFieldState = inputState,
+                onSearch = { },
+            )
+        },
+    )
+    // 结果区另写在 AppBarWithSearch 之外
+}
 ```
 
 ## 6. 选型与设计规则
@@ -214,7 +224,7 @@ AppBarWithSearch(
 | --- | --- |
 | placeholder 当 label | 官方要求每个字段都有 label |
 | `TopSearchBar` | → `AppBarWithSearch` |
-| `DateInput` / `TimeInput` 旧签名 | alpha29 起迁到 `TextFieldState` API |
+| `DateInput` / `TimeInput` 旧签名 | 不存在公开 `DateInput`（用 `DatePicker` + `DisplayMode.Input`）；`TimeInput` 仍用 `TimePickerState` |
 | 默认 density | 会把目标压到 48px 以下，改为用户可选 |
 | filled 底部大圆角 | 官方是**仅顶部** 4dp 圆角 |
 

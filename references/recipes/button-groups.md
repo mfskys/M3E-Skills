@@ -1,6 +1,6 @@
 # Button Groups — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`ButtonGroup.kt`、`ButtonGroupSmallTokens.kt`、`ConnectedButtonGroupSmallTokens.kt`、`ShapeTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -45,14 +45,14 @@ ButtonGroupDefaults.ExpandedRatio              // 0.15f
 
 ⚠️ `ConnectedSpaceBetween` 是 **+2dp**，不是负间距。按钮"咬合"靠的是形状互补，不是靠负 margin 拼。
 
-五档尺寸的完整高度/内边距/图标值见 `recipes/buttons.md` §1，连通组用同一套按钮尺寸。
+五档尺寸的完整高度/内边距/图标值见 `recipes/buttons.md` §1。标准组的内置 `clickableItem` / `toggleableItem` 固定生成默认 `Button` / `ToggleButton`（Small 40dp、round、默认配色）；要其他尺寸/形状/配色，用 `customItem` 自行放入对应按钮。
 
 ## 2. 形状
 
 ```kotlin
 // standard 组：整组统一一种形状
 ButtonDefaults.shape          // round（CornerFull）
-ButtonDefaults.squareShape    // square（随尺寸 12/12/16/28/28dp）
+ButtonDefaults.squareShape    // 固定取 Small 的方角（12dp）；公开 API 无随尺寸变化的方角工厂
 
 // connected 组：按位置取互补圆角，三件套必须齐全
 ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -67,7 +67,7 @@ ButtonGroupDefaults.connectedButtonCheckedShape   // CornerFull
 ## 3. 颜色
 
 - **按钮组本身没有颜色属性**。容器透明，颜色全来自组内的按钮（filled / tonal / outlined / elevated）。
-- standard 组内可以混颜色，但**形状和尺寸要保持统一**。
+- 内置 `clickableItem` / `toggleableItem` 的配色固定（Filled `Button` / `ToggleButton` 默认色）；要混颜色或换尺寸/形状用 `customItem`，同组内仍保持尺寸/形状统一。
 - connected 组**不要混色**，否则选中态和强调关系会看不出来（官方明文）。
 
 ## 4. 状态
@@ -109,7 +109,7 @@ fun SortButtonGroup(selected: Int, onSelect: (Int) -> Unit) {
 }
 ```
 
-`ButtonGroupScope` 只有三个方法：
+`ButtonGroupScope` 提供三个 item DSL 方法（另加 `Modifier.weight`、两个 `Modifier.animateWidth` 重载与 `Modifier.align`）：
 
 | 方法 | 用途 |
 | --- | --- |
@@ -180,7 +180,7 @@ ToggleButton(
 
 ### 6.2 统一性
 
-- standard 组内所有按钮**同尺寸、同形状**（统一 XS–XL，统一 round 或 square），只通过宽度和颜色区分。
+- 内置 `clickableItem` / `toggleableItem` 固定为 Small 默认样式；要通过 `customItem` 使用 XS–XL 尺寸、方角或混色时，同组内保持**同尺寸、同形状**，只通过宽度和颜色区分。
 - 形状差异**只留给关键交互**（选中、强调），不要随手给某个按钮换个形状。
 - connected 组**不要混色**。
 - 不要频繁混搭尺寸；主操作应当在所有断点下都是最大/最宽/最显眼的那个。

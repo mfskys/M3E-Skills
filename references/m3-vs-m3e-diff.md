@@ -3,8 +3,8 @@
 Material 3 Expressive (M3E) is an **expansion** of Material Design 3, not a replacement. This
 document covers what changed, what's new, and what stayed the same.
 
-> **Version baseline (2026-12-04):** full M3E component set ships on the **1.5.0 line**
-> (`material3` **1.5.0**, **stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha01**.
+> **Version baseline (2026-12-18):** full M3E component set ships on the **1.5.0 line**
+> (`material3` **1.5.0**, **stable since 2026-11-18**) or the latest pre-release **1.6.0-alpha03**.
 > The older **1.4.0** = M3 + `MotionScheme` + partial Expressive. Since **1.4.0-beta01**, all public
 > `ExperimentalMaterial3ExpressiveApi` APIs were **removed from the stable line**.
 > Details: `references/version-baseline.md`, `references/m3e/compose-api.md`.
@@ -58,7 +58,7 @@ primary/secondary/tertiary).
 
 | Component | Purpose |
 |-----------|---------|
-| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar` (`FloatingToolbar`) | Contextual toolbar floating above content (1.5.0-alpha22+) |
+| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar` (floating toolbar family) | Contextual toolbar floating above content (1.5.0-alpha22+) |
 | `ButtonGroup` | Connected button row with overflow menu and compression animation (1.4.0-alpha22+) |
 | `SplitButtonLayout` | Primary action + overflow trigger. **There is no `SplitButton` composable** (source-verified 2026-10-23) — use `SplitButtonLayout(leadingButton = …, trailingButton = …)` with `SplitButtonDefaults.LeadingButton` / `TrailingButton` |
 | `WideNavigationRail` / `ModalWideNavigationRail` | Expanded navigation rail for medium/expanded screens |
@@ -82,7 +82,7 @@ primary/secondary/tertiary).
 ### 1.6 Typography
 
 - **Variable fonts**: support for dynamic weight/width adjustments
-- **Font family**: M3 `Typography` has no `defaultFontFamily` parameter — set `fontFamily` on each `TextStyle` (or use a shared constant) instead
+- **Font family**: `Typography` has no `defaultFontFamily` property — use the `Typography(fontFamily = …)` constructor overload for a family across all baseline + emphasized styles, or set `fontFamily` on each `TextStyle`
 - **Emphasis**: bolder weights and editorial-style layouts for attention guidance
 
 ### 1.7 Text Field Enhancements
@@ -178,7 +178,7 @@ Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) { /* card conten
 Gradually introduce M3E components as needed:
 - Replace `BottomAppBar` with `FlexibleBottomAppBar` for more layout flexibility
 - Use `ButtonGroup` for connected action groups
-- Use `FloatingToolbar` for contextual tools
+- Use floating toolbars (`HorizontalFloatingToolbar` / `VerticalFloatingToolbar`) for contextual tools
 - Use `WideNavigationRail` on expanded screens
 - Use `ToggleFloatingActionButton` for state-toggle actions
 
@@ -194,7 +194,7 @@ val animSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
 ### Notes
 
 - `MaterialExpressiveTheme` is backwards compatible — all M3 components work inside it
-- Some M3E APIs still use `@ExperimentalMaterial3ExpressiveApi` on the 1.5.0 line; on **stable
+- Some M3E APIs still use `@ExperimentalMaterial3ExpressiveApi` on the 1.5.0 line (e.g. `LoadingIndicator`, `MaterialShapes`, `PullToRefreshDefaults.LoadingIndicator`); on **stable
   1.4.0-beta01+** those public experimental APIs were removed — stay on the **1.5.0** line for full M3E
 - Graduated non-experimental (as of 1.5.0-alpha22/23): Flexible AppBar family, `FloatingToolbar`,
   `ButtonGroup` stable APIs, slot `SearchBarState` (alpha24)

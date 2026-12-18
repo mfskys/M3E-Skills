@@ -1,6 +1,6 @@
 # Icon Buttons — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`IconButton.kt`、`{XSmall,Small,Medium,Large,XLarge}IconButtonTokens.kt`、`ShapeTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -14,10 +14,9 @@
 | Outlined | `OutlinedIconButton` | `OutlinedIconToggleButton` | ✅ |
 | ~~Elevated~~ | **不存在** | — | 🚫 不要写 `ElevatedIconButton` |
 
-`IconButton` 有**三个重载**（与 `Button` 同构）：
+`IconButton` 在 1.5.0 源码中可调用的重载有**两个**（第三个无 shape 旧重载已 `@Deprecated(HIDDEN)`，只保二进制兼容，源码不可见）：
 
 ```kotlin
-IconButton(onClick, modifier, enabled, colors, interactionSource, content)              // 最早，无 shape
 IconButton(onClick, modifier, enabled, colors, interactionSource, shape, content)       // 单个 shape
 IconButton(onClick, shapes: IconButtonShapes, ...)                                      // M3E，带按压形变
 ```
@@ -32,7 +31,8 @@ IconButton(onClick, shapes: IconButtonShapes, ...)                              
 | `IconSize` | 20dp | 24dp | 24dp | 32dp | 40dp |
 | `DefaultLeadingSpace` | 6dp | 8dp | 16dp | — | 48dp |
 | `NarrowLeadingSpace` | 4dp | 4dp | 12dp | 16dp | 32dp |
-| `WideLeadingSpace` | 10dp | 14dp | 24dp | — | 72dp |
+| `UniformLeadingSpace`（仅 L） | — | — | — | 32dp | — |
+| `WideLeadingSpace` | 10dp | 14dp | 24dp | 48dp | 72dp |
 | `OutlinedOutlineWidth` | 1dp | 1dp | 1dp | 2dp | 3dp |
 
 `IconButton` **没有 `buttonSize` 参数**（只有 `ToggleButton` 有）。尺寸靠 `Modifier.size(...)`：
@@ -44,7 +44,8 @@ IconButton(
 ) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
 ```
 
-Leading / Trailing 空间对应三种横向密度：`narrow`（最小点击区）、`default`、`wide`（更宽的内边距）。
+Leading / Trailing 空间对应三种横向密度：`narrow`（最小点击区）、`default`、`wide`（更宽的内边距）；
+Large 档没有 `DefaultLeadingSpace`，用 `narrow`（16dp）/ `uniform`（32dp）/ `wide`（48dp）。
 
 ## 2. 形状
 
@@ -62,10 +63,10 @@ Leading / Trailing 空间对应三种横向密度：`narrow`（最小点击区�
 
 | 样式 | Default | Toggle 未选中 | Toggle 选中 |
 | --- | --- | --- | --- |
-| Standard | 无容器 / 图标 `onSurfaceVariant` | 同 Default | 无容器 / 图标 **`primary`** |
+| Standard | 无容器 / 图标 `LocalContentColor.current`（默认由宿主内容色决定；显式 vibrant token 才是 `onSurfaceVariant`） | 同 Default | 无容器 / 图标 **`primary`** |
 | Filled | 容器 `primary` / 图标 `onPrimary` | 容器 `surfaceContainer` / 图标 `onSurfaceVariant` | 容器 `primary` / 图标 `onPrimary` |
 | Tonal | 容器 `secondaryContainer` / 图标 `onSecondaryContainer` | 同 Default | 容器 `secondary` / 图标 `onSecondary` |
-| Outlined | `outline` 描边 / 图标 `onSurfaceVariant` | 同 Default | 容器 `inverseSurface` / 图标 `inverseOnSurface` |
+| Outlined | 默认 `LocalContentColor.current` 描边 + 图标（vibrant border 才用 `OutlineVariant`） | 同 Default | 容器 `inverseSurface` / 图标 `inverseOnSurface` |
 
 `IconButtonDefaults` 还提供 `iconButtonVibrantColors()`（高饱和变体），用于需要更强表达力的场景。
 
@@ -97,22 +98,28 @@ OutlinedIconButton(onClick = {}) { Icon(Icons.Filled.Share, contentDescription =
 ### 5.2 带 tooltip
 
 ```kotlin
-TooltipBox(
-    positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-    tooltip = { PlainTooltip { Text("Add to favorites") } },
-    state = rememberTooltipState(),
-) {
-    IconToggleButton(
-        checked = favorite,
-        onCheckedChange = { favorite = it },
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FavoriteTooltip(favorite: Boolean, onToggle: (Boolean) -> Unit) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text("Add to favorites") } },
+        state = rememberTooltipState(),
     ) {
-        Icon(
-            imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = "Favorite",
-        )
+        IconToggleButton(
+            checked = favorite,
+            onCheckedChange = onToggle,
+        ) {
+            Icon(
+                imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = "Favorite",
+            )
+        }
     }
 }
 ```
+
+`TooltipBox` / `PlainTooltip` 在 1.5.0 线仍需 `@OptIn(ExperimentalMaterial3Api::class)`；旧 `rememberPlainTooltipPositionProvider()` 已弃用。
 
 ### 5.3 带角标
 
@@ -127,7 +134,10 @@ BadgedBox(badge = { Badge { Text("3") } }) {
 ```kotlin
 IconButton(
     onClick = {},
-    shapes = IconButtonDefaults.shapes(shape = IconButtonDefaults.standardShape),
+    shapes = IconButtonDefaults.shapes(
+        shape = IconButtonDefaults.standardShape,
+        pressedShape = IconButtonDefaults.mediumPressedShape,
+    ),
     modifier = Modifier.size(56.dp),   // MediumIconButtonTokens.ContainerHeight
 ) { Icon(Icons.Filled.MoreVert, contentDescription = "More", modifier = Modifier.size(24.dp)) }
 ```
@@ -166,7 +176,7 @@ IconButton(
 | 项 | 要求 |
 | --- | --- |
 | 对比度 | 图标与背景 **≥ 3:1**，低于 3:1 的颜色不要用 |
-| 触控目标 | 至少 **48×48dp**；XS(32dp) / S(40dp) 必须补 `Modifier.minimumInteractiveComponentSize()` |
+| 触控目标 | 至少 **48×48dp**；`IconButton` 内部已应用 `minimumInteractiveComponentSize()` 自动补足（XS/S 通常无需手动加；外层强制固定尺寸时才需检查） |
 | 语义标签 | `contentDescription` 必填；纯装饰时可传 `null` 但要有其他语义来源 |
 | 选中态 | 至少两个属性表达（形状 + 颜色/填充），不能只靠颜色 |
 | 键盘 | `Tab` 到达，`Space` / `Enter` 激活 |
@@ -182,7 +192,7 @@ IconButton(
 ## 9. 陷阱
 
 1. `IconButton` 没有 `buttonSize`，别照抄 `ToggleButton` 的写法。
-2. 五档尺寸不是自动的，必须显式 `Modifier.size(...)`，否则走默认 40dp 的 `defaultMinSize`。
+2. 五档尺寸不是自动的，必须显式 `Modifier.size(...)`，否则默认由 `IconButtonDefaults.smallContainerSize()` 给出 40dp（`size(...)`，不是 `defaultMinSize`）。
 3. 图标尺寸随档位变化（20/24/24/32/40dp），统一 24dp 会在大档位上显得很空。
 4. 选中态形状是**翻转**的，不是"保持圆形只变色"。
 5. `contentDescription` 漏写会让读屏念不出发音，且无法被 UI 测试定位。

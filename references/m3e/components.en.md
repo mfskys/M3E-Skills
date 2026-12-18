@@ -1,17 +1,17 @@
 # M3E Component Inventory
 
-Verified: **2026-10-23**
+Verified: **2026-12-18**
 Source: Compose Material 3 official release notes (https://developer.android.com/jetpack/androidx/releases/compose-material3,
-page updated 2026-11-04) + file-by-file check against the `androidx/androidx` source ✅
+page updated 2026-12-16) + file-by-file check against the `androidx/androidx` source ✅
 
 **How to read**: `alphaNN` in parentheses is the version where the API **graduated from experimental**.
-`1.4.0` is the current **stable line**; `1.5.0-betaNN` is the **1.5.0 line**.
+`1.5.0` is the current **stable line** (since 2026-11-18); `1.6.0-alpha03` is the **preview line**.
 To judge availability, first check which line it is on.
 
 ---
 
 > 📌 **Version policy**: this project tracks the newest usable lines —
-> `material3 = 1.5.0` (stable since 2026-11-18) for production, with `1.6.0-alpha01` available to
+> `material3 = 1.5.0` (stable since 2026-11-18) for production, with `1.6.0-alpha03` available to
 > preview unreleased changes — so all "1.5.0 line" components below **are in scope**.
 > See `../version-baseline.md`. §12 adoption advice already reflects this.
 
@@ -38,8 +38,8 @@ To judge availability, first check which line it is on.
 | `LargeFlexibleTopAppBar` | Graduated 1.5.0-alpha23 | Large + collapsible |
 | `TwoRowsTopAppBar` | Graduated 1.5.0-alpha23 | Two rows |
 | `FlexibleBottomAppBar` | Graduated 1.5.0-alpha23 | Collapsible bottom bar |
-| `FloatingToolbar` | Non-experimental 1.5.0-alpha22 | Floating toolbar |
-| `AppBarWithSearch` | Added in alpha02 | **Replaces `TopSearchBar`** |
+| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar` | Non-experimental 1.5.0-alpha22 | Floating toolbar (there is no `FloatingToolbar` composable) |
+| `AppBarWithSearch` | Added in alpha02 | **Replaces `TopSearchBar`**; still `@ExperimentalMaterial3Api` on the 1.5.0 line |
 
 > 1.5.0-alpha27: old overloads of `pinnedScrollBehavior` / `enterAlwaysScrollBehavior` in
 > `TopAppBarDefaults` **removed**; `LocalMotionScheme` removed — use `MaterialTheme.motionScheme`.
@@ -91,7 +91,7 @@ To judge availability, first check which line it is on.
 
 | Component | Status |
 | --- | --- |
-| Multi-aspect **Carousel** | Official in alpha10; simplified to global `carouselParallaxScrollEffect` modifier in alpha28 |
+| Multi-aspect **Carousel** | Official in alpha10; simplified to global `carouselParallaxScrollEffect` modifier in alpha28; promoted stable and revised in `1.6.0-alpha03` (`CarouselParallaxScrollEffectLayoutInfoProvider`) |
 | **Scrim** | Added alpha15, for modal components |
 | Standalone static **Sheet** | Added alpha15 |
 | `ModalBottomSheet` | alpha20: `rememberModalBottomSheetState` / `rememberStandardBottomSheetState` **deprecated** — unified `rememberBottomSheetState`; old experimental APIs removed alpha09 |
@@ -114,7 +114,18 @@ To judge availability, first check which line it is on.
 
 ---
 
-## 9. Adaptive components (core of this project's foundation)
+## 9. Feedback & Loading
+
+| Component | Status | Notes |
+| --- | --- | --- |
+| `LoadingIndicator` / `ContainedLoadingIndicator` | 1.5.0 line | No-arg overload = indeterminate; `progress: () -> Float` = determinate (lambda avoids per-frame recomposition). **Still `@ExperimentalMaterial3ExpressiveApi` in 1.5.0 / 1.6.0-alpha03** |
+| `LinearWavyProgressIndicator` / `CircularWavyProgressIndicator` | 1.5.0 line | Wavy track; the function name is not `WavyProgressIndicator` |
+| `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)` | 1.5.0 line | Default pull-to-refresh indicator; **still `@ExperimentalMaterial3ExpressiveApi`** |
+| `ShortNavigationBar` / `ShortNavigationBarItem` | 1.5.0 line | Compact bottom bar; `NavigationSuiteScaffold` renders it in COMPACT |
+
+---
+
+## 10. Adaptive components (core of this project's foundation)
 
 | Component | Library | Notes |
 | --- | --- | --- |
@@ -129,7 +140,7 @@ To judge availability, first check which line it is on.
 
 ---
 
-## 10. Quick selection table
+## 11. Quick selection table
 
 | Need | First choice | Notes |
 | --- | --- | --- |
@@ -145,7 +156,7 @@ To judge availability, first check which line it is on.
 
 ---
 
-## 11. Adoption advice (aggressive track)
+## 12. Adoption advice (aggressive track)
 
 1. **Use the full 1.5.0-line M3E set** (`material3 = 1.5.0`, stable):
    ToggleButton / ButtonGroup / SplitButtonLayout / FAB Menu / Flexible AppBar /

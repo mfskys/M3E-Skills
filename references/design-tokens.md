@@ -60,9 +60,9 @@ variant. Roles marked **[M3E]** are new additions in Material 3 Expressive.
 #### Surface / Background
 | Role | Light Tone | Dark Tone | Description |
 |------|-----------|-----------|-------------|
-| `background` | 99 | 10 | App background |
+| `background` | 98 | 6 | App background |
 | `onBackground` | 10 | 90 | Content on background |
-| `surface` | 99 | 10 | Base surface color |
+| `surface` | 98 | 6 | Base surface color |
 | `onSurface` | 10 | 90 | Content on surface |
 | `surfaceVariant` | 90 | 30 | Alternative surface |
 | `onSurfaceVariant` | 30 | 80 | Content on surfaceVariant |
@@ -123,8 +123,11 @@ M3E supports three contrast levels accessible via system settings:
 ## 2. Typography Scale
 
 **30 typography slots on the 1.5.0 line** = 15 base styles (5 groups × 3 sizes) + 15
-`*Emphasized` variants (e.g. `titleLargeEmphasized`). Default font: Roboto. The base 15 exist on
-every M3 version; the Emphasized variants are M3E-only (`Typography` on stable 1.4.0 has 15).
+`*Emphasized` variants (e.g. `titleLargeEmphasized`). Default font family: `FontFamily.SansSerif`
+(Roboto on Android). The base 15 exist on every M3 version; the Emphasized variants are M3E-only
+(`Typography` on stable 1.4.0 has 15). Letter-spacing values below follow the M3 type-scale spec;
+1.5.0 shipped `displayLarge` -0.2sp / `titleMedium` 0.2sp / `bodyMedium` 0.2sp and was corrected
+to -0.25sp / 0.15sp / 0.25sp in **1.6.0-alpha02**.
 
 | Style | Font Size / Line Height | Weight | Letter Spacing | Usage |
 |-------|------------------------|--------|----------------|-------|
@@ -134,7 +137,7 @@ every M3 version; the Emphasized variants are M3E-only (`Typography` on stable 1
 | `headlineLarge` | 32 / 40 | Regular (400) | 0sp | Large headline |
 | `headlineMedium` | 28 / 36 | Regular (400) | 0sp | Medium headline |
 | `headlineSmall` | 24 / 32 | Regular (400) | 0sp | Small headline |
-| `titleLarge` | 22 / 28 | Medium (500) | 0sp | Large title |
+| `titleLarge` | 22 / 28 | Regular (400) | 0sp | Large title |
 | `titleMedium` | 16 / 24 | Medium (500) | 0.15sp | Medium title |
 | `titleSmall` | 14 / 20 | Medium (500) | 0.1sp | Small title |
 | `bodyLarge` | 16 / 24 | Regular (400) | 0.5sp | Primary body text |
@@ -152,7 +155,7 @@ every M3 version; the Emphasized variants are M3E-only (`Typography` on stable 1
   … Read them with `MaterialTheme.typography.titleLargeEmphasized`. Their token values live in
   `TypographyTokens` (they are not simply "bold"); on stable 1.4.0 these properties do not exist.
 - **Emphasis styles**: use heavier weights and larger sizes to create editorial-style hierarchy
-- **Font family**: M3 `Typography` has no `defaultFontFamily` parameter — set `fontFamily` on each `TextStyle` (or use a shared constant) instead
+- **Font family**: `Typography` has no `defaultFontFamily` property, but there is a `Typography(fontFamily: FontFamily, ...)` constructor overload that applies a default family to all baseline and emphasized styles; otherwise set `fontFamily` on each `TextStyle`
 
 ### Compose API
 
@@ -449,7 +452,7 @@ surface layers. Prefer surface container roles for layering; reserve elevation f
 
 ---
 
-## 6. Window Size Classes
+## 7. Window Size Classes
 
 For adaptive layouts across phone/tablet/foldable:
 

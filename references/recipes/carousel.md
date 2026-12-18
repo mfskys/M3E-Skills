@@ -1,6 +1,6 @@
 # Carousel — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`Carousel.kt` / `CarouselDefaults`、`CarouselState`（无独立 token 文件，尺寸由布局参数决定）
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -18,21 +18,22 @@
 
 | 参数 | 说明 |
 | --- | --- |
-| `itemWidth` | 大项的宽度上限，**决定其余项如何排布** |
-| `preferredItemWidth` | 居中 hero 用（**beta01 起从 `maxItemWidth` 改名**） |
+| `preferredItemWidth` | MultiBrowse 与 CenteredHero 的**必填/推荐项宽**，决定其余项如何排布（Hero beta01 起从 `maxItemWidth` 改名） |
+| `itemWidth` | 仅 `HorizontalUncontainedCarousel` 使用，固定项宽 |
 | `itemSpacing` | 项间距，`CarouselDefaults.ItemSpacing` |
 | `contentPadding` | 内容内边距，`CarouselDefaults.ContentPadding` |
 | `flingBehavior` | `CarouselDefaults.multiBrowseFlingBehavior()` / `singleAdvanceFlingBehavior()` / `noSnapFlingBehavior()` |
 
-`CarouselState`（`rememberCarouselState()`）暴露 `currentPage` / `pagerState` 一类的滚动状态，
-用于和指示器联动。
+`CarouselState` 由 `rememberCarouselState(initialItem: Int = 0, itemCount: () -> Int)` 创建 ——
+`itemCount` lambda **必填**。公开可观察的当前项是 `state.currentItem: Int`（或 `scrollToItem(index)` /
+`animateScrollToItem(index)`）；`pagerState` 是 internal，不能对外访问。
 
 ## 2. 尺寸与形状
 
-Carousel **没有固定 token 尺寸** —— 项的大小由 `itemWidth` + 容器宽度决定：
+Carousel **没有固定 token 尺寸** —— 项的大小由 `preferredItemWidth`（Uncontained 是 `itemWidth`）+ 容器宽度决定：
 
 - multi-browse 会同时显示**至少一个 large + 一个 medium + 一个 small** 项。
-- 大项有**最大宽度**（`itemWidth`），调它会连带改变 medium/small 的排布。
+- 大项有**推荐宽度**（`preferredItemWidth`），调它会连带改变 medium/small 的排布。
 - 项的形状由内容决定（通常 `Card` 12dp 或图片自身圆角），组件不强制。
 
 ## 3. 颜色
@@ -54,11 +55,11 @@ Carousel 不自带配色，颜色来自项内内容（`Card` / `Surface` / 图�
 ### 5.1 Multi-browse（最常用）
 
 ```kotlin
-val state = rememberCarouselState()
+val state = rememberCarouselState(itemCount = { pageCount })
 
 HorizontalMultiBrowseCarousel(
     state = state,
-    itemWidth = 220.dp,                  // 大项宽度上限
+    preferredItemWidth = 220.dp,         // 大项推荐宽度（必填）
     modifier = Modifier.fillMaxWidth(),
     flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state),
 ) { index ->
@@ -72,7 +73,7 @@ HorizontalMultiBrowseCarousel(
 
 ```kotlin
 HorizontalUncontainedCarousel(
-    state = rememberCarouselState(),
+    state = rememberCarouselState(itemCount = { items.size }),
     itemWidth = 200.dp,
     itemSpacing = 8.dp,
 ) { index ->
@@ -83,14 +84,14 @@ HorizontalUncontainedCarousel(
 }
 ```
 
-uncontained 是唯一**允许项滚到容器边缘外**的布局，项尺寸不随滚动变化。
+uncontained 是唯一**允许项滚到容器边缘外**的布局；按源码 KDoc/Keylines，被截断的最后一项尺寸会随布局变化，不是所有项恒定不变。
 
 ### 5.3 居中 hero
 
 ```kotlin
 @OptIn(ExperimentalMaterial3Api::class)
 HorizontalCenteredHeroCarousel(
-    state = rememberCarouselState(),
+    state = rememberCarouselState(itemCount = { items.size }),
     preferredItemWidth = 280.dp,   // beta01 起：原 maxItemWidth
     modifier = Modifier.fillMaxWidth(),
 ) { index ->
@@ -101,8 +102,8 @@ HorizontalCenteredHeroCarousel(
 ### 5.4 带指示器
 
 ```kotlin
-val state = rememberCarouselState()
-HorizontalMultiBrowseCarousel(state = state, ...) { ... }
+val state = rememberCarouselState(itemCount = { pageCount })
+HorizontalMultiBrowseCarousel(state = state, preferredItemWidth = 220.dp, ...) { ... }
 
 Row(horizontalArrangement = Arrangement.Center) {
     repeat(pageCount) { i ->
@@ -112,7 +113,7 @@ Row(horizontalArrangement = Arrangement.Center) {
                 .size(8.dp)
                 .clip(CircleShape)
                 .background(
-                    if (state.currentPage == i) MaterialTheme.colorScheme.primary
+                    if (state.currentItem == i) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.surfaceVariant
                 )
         )
@@ -180,7 +181,7 @@ Row(horizontalArrangement = Arrangement.Center) {
 
 1. `maxItemWidth` 已改名为 **`preferredItemWidth`**，旧名编译不过。
 2. 三种布局是**三个不同 composable**，不是一个组件的参数。
-3. `itemWidth` 改的是"大项上限"，会连带改变 medium/small 的排布 —— 不是单纯的"每项宽度"。
+3. `preferredItemWidth`（MultiBrowse/Hero）改的是"大项推荐宽度"，会连带改变 medium/small 的排布；`itemWidth` 只属于 Uncontained —— 别混用。
 4. 关掉自动变尺寸（用 `noSnapFlingBehavior`）会让布局失去 M3E 特征。
 5. `CarouselDefaults.ItemSpacing` / `ContentPadding` 在 beta01 才成为公开成员。
 6. 项内文字超两行要自己截断（`maxLines = 2`），组件不会替你处理。

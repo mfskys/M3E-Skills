@@ -1,6 +1,6 @@
 # App Bars（应用栏）— 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`AppBar{Small,Medium,Large}Tokens.kt`、`AppBar{Medium,Large}FlexibleTokens.kt`、
 > `AppBarTokens.kt`、`BottomAppBarTokens.kt`、`DockedToolbarTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
@@ -11,11 +11,11 @@
 | --- | --- | --- | --- |
 | Small | `TopAppBar` | ✅ | 64dp，标题单行 |
 | Center aligned | `CenterAlignedTopAppBar` | ✅ | 64dp，标题居中 |
-| Medium flexible | `MediumFlexibleTopAppBar` | ✅ | 112 ↔ 136dp，可带副标题 |
-| Large flexible | `LargeFlexibleTopAppBar` | ✅ | 120 ↔ 152dp，可带副标题 |
+| Medium flexible | `MediumFlexibleTopAppBar` | ✅ | 折叠 64dp；展开 112dp（无副标题）/ 136dp（有副标题） |
+| Large flexible | `LargeFlexibleTopAppBar` | ✅ | 折叠 64dp；展开 120dp（无副标题）/ 152dp（有副标题） |
 | Two rows | `TwoRowsTopAppBar` | ✅ | 双行标题 |
-| ~~Medium~~ | `MediumTopAppBar` | ⚠️ **不再推荐** | 112dp 固定，被 medium flexible 取代 |
-| ~~Large~~ | `LargeTopAppBar` | ⚠️ **不再推荐** | 152dp 固定，被 large flexible 取代 |
+| ~~Medium~~ | `MediumTopAppBar` | ⚠️ **不再推荐** | 折叠 64dp / 展开 112dp，被 medium flexible 取代 |
+| ~~Large~~ | `LargeTopAppBar` | ⚠️ **不再推荐** | 折叠 64dp / 展开 152dp，被 large flexible 取代 |
 | ~~Bottom~~ | `BottomAppBar` | ⚠️ **不再推荐** | 80dp，改用 docked `HorizontalFloatingToolbar`（64dp） |
 | Bottom flexible | `FlexibleBottomAppBar` | ✅ | 保留的动态底栏 |
 
@@ -28,13 +28,14 @@ M3E 的判断很直接：**固定高度会折叠的 app bar 全部让位给 flex
 | 变体 | 折叠高度 | 展开高度 | 标题字体 | 副标题字体 |
 | --- | --- | --- | --- | --- |
 | Small | **64dp** | — | `titleLarge` | `labelMedium` |
-| Medium（淘汰） | 112dp | — | `headlineSmall` | — |
-| Large（淘汰） | 152dp | — | `headlineMedium` | — |
-| **MediumFlexible** | **112dp** | **136dp** | `headlineMedium` | `labelLarge` |
-| **LargeFlexible** | **120dp** | **152dp** | `displaySmall` | `titleMedium` |
+| Medium（淘汰） | 64dp | 112dp | `headlineSmall` | — |
+| Large（淘汰） | 64dp | 152dp | `headlineMedium` | — |
+| **MediumFlexible** | **64dp** | **112dp**（有副标题 **136dp**） | `headlineMedium` | `labelLarge` |
+| **LargeFlexible** | **64dp** | **120dp**（有副标题 **152dp**） | `displaySmall` | `titleMedium` |
 
-注意 flexible 版**折叠高度比旧版还矮**（Large: 120 vs 152），展开后才回到旧高度。
-这是"内容优先"的取舍：静止时省空间，滚动时才展开。
+注意所有可折叠 app bar（包括旧版 Medium/Large）折叠后都是 **64dp**；112/120dp 是
+"无副标题时的展开高度"（有副标题时分别为 136/152dp）。这是"内容优先"的取舍：
+静止时省空间，滚动时才展开；旧版同样是可折叠参数，不是固定高度。
 
 通用内部尺寸（`AppBarTokens`）：
 
@@ -53,12 +54,16 @@ M3E 的判断很直接：**固定高度会折叠的 app bar 全部让位给 flex
 | `BottomAppBar` | **80dp** | ⚠️ 不再推荐 |
 | Docked `HorizontalFloatingToolbar` | **64dp** | ✅ 官方替代 |
 
-Docked toolbar 的左右内边距 16dp、元素间距 4–32dp、**直角**容器。
+`DockedToolbarTokens`（64dp、左右内边距 16dp、元素间距 4–32dp、`CornerNone`）用于
+`BottomAppBarDefaults` / `FlexibleBottomAppBar`；docked 替代品 `HorizontalFloatingToolbar` 走
+`FloatingToolbarTokens`：默认 64dp、**pill 形状（`CornerFull`）**、内容左右内边距 8dp，16dp 是
+距屏幕边缘的外部偏移 `ContainerExternalPadding`。
 
 ## 2. 形状
 
-**全部用直角（`CornerNone`）**。官方明确写了原因：圆角会暗示"这个容器可以被展开"，
-而 app bar 不能展开。不要给它套 `RoundedCornerShape`。
+- 顶部/底部 **app bar** 容器用直角（`CornerNone`）：圆角会暗示"可展开"，而 app bar 不应给人这个暗示。
+- **`HorizontalFloatingToolbar` 例外**：默认形状是 `FloatingToolbarDefaults.ContainerShape` = `CornerFull`（pill），
+  不要把它当直角 app bar 处理。
 
 ## 3. 颜色与滚动行为
 
@@ -73,8 +78,8 @@ TopAppBar(
 )
 ```
 
-四个滚动行为：`pinnedScrollBehavior`、`enterAlwaysScrollBehavior`、
-`enterAlwaysCollapsedScrollBehavior`、`exitUntilCollapsedScrollBehavior`。
+三个滚动行为：`pinnedScrollBehavior`、`enterAlwaysScrollBehavior`、`exitUntilCollapsedScrollBehavior`
+（源码不存在 `enterAlwaysCollapsedScrollBehavior`）。
 
 ## 4. 状态
 
@@ -105,7 +110,6 @@ TopAppBar(
 ### 5.2 Medium / Large Flexible（带副标题）
 
 ```kotlin
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 MediumFlexibleTopAppBar(
     title = { Text("Flight to Osaka") },
     subtitle = { Text("Boarding at 14:20") },
@@ -115,7 +119,8 @@ MediumFlexibleTopAppBar(
 )
 ```
 
-不要传自定义 `collapsedHeight` / `expandedHeight`，默认值就是 token 里的 112/136 与 120/152。
+不要传自定义 `collapsedHeight` / `expandedHeight`：默认折叠高度是 **64dp**，
+MediumFlexible 展开 112dp（有副标题 136dp）、LargeFlexible 展开 120dp（有副标题 152dp）。
 自定义会破坏"滚动变形"的节奏。
 
 ### 5.3 需要双行标题
@@ -207,9 +212,9 @@ BottomAppBar { /* ... */ }
 
 ## 9. 陷阱
 
-1. app bar **不要圆角**，圆角会暗示可展开。
-2. flexible 版的折叠高度比旧版**更矮**（Large 120 vs 152），别以为"换了个名字"。
-3. 不要传自定义 `collapsedHeight` / `expandedHeight`，默认值已是 token 值。
+1. 顶部/底部 app bar 容器**不要圆角**，圆角会暗示可展开；但 docked 替代品 `HorizontalFloatingToolbar` 默认是 pill（`CornerFull`）。
+2. 所有可折叠 app bar 折叠后都是 **64dp**；112/120dp 是"无副标题时的展开高度"（有副标题为 136/152dp），别把展开高度当折叠高度。
+3. 不要传自定义 `collapsedHeight` / `expandedHeight`，默认值已是正确 token。
 4. `BottomAppBar` 和 `FlexibleBottomAppBar` 是两个东西，后者没被淘汰。
 5. 滚动变色靠 `scrollBehavior`，不要自己监听滚动去改 `containerColor`。
 6. 小屏 search app bar 别堆 4 个图标。

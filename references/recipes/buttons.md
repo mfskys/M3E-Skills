@@ -1,6 +1,6 @@
 # Buttons — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`Button.kt`、`Button{XSmall,Small,Medium,Large,XLarge}Tokens.kt`、`ShapeTokens.kt`（源码常量）
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -13,7 +13,7 @@
 | A | Elevated | `ElevatedButton` | ✅ | `surfaceContainerLow` → `primary`（elevation 1，disabled 0） |
 | B | Filled | `Button` | ✅ | `primary` → `onPrimary` |
 | C | Tonal | `FilledTonalButton` | ✅ | `secondaryContainer` → `onSecondaryContainer` |
-| D | Outlined | `OutlinedButton` | ✅ | `surface` + `outline` 描边 → `onSurfaceVariant` |
+| D | Outlined | `OutlinedButton` | ✅ | 透明容器 + `outlineVariant` 描边 → `onSurfaceVariant` |
 | E | Text | `TextButton` | ✅ | 透明 → `primary` |
 
 ### 0.2 开关按钮 — 4 种样式
@@ -25,7 +25,7 @@
 | Filled | `ToggleButton` | `surfaceContainer` → `onSurfaceVariant` | `primary` → `onPrimary` |
 | Tonal | `FilledTonalToggleButton` | `secondaryContainer` → `onSecondaryContainer` | `secondary` → `onSecondary` |
 | Elevated | `ElevatedToggleButton` | `surfaceContainerLow` → `primary` | `primary` → `onPrimary` |
-| Outlined | `OutlinedToggleButton` | `outline` 描边 → `onSurfaceVariant` | `inverseSurface` → `inverseOnSurface` |
+| Outlined | `OutlinedToggleButton` | `outlineVariant` 描边 → `onSurfaceVariant` | `inverseSurface` → `inverseOnSurface` |
 
 ### 0.3 已淘汰 / 不推荐（保留说明，不删）
 
@@ -58,7 +58,12 @@ ButtonDefaults.ExtraSmallIconSize / SmallIconSize / MediumIconSize / LargeIconSi
 ButtonDefaults.ExtraSmallIconSpacing / IconSpacing / MediumIconSpacing / LargeIconSpacing / ExtraLargeIconSpacing
 ```
 
-⚠️ `MinHeight` 不是常量 40dp，它按输入设备切换：
+⚠️ XS 档公开默认值有两个与原始 token 不一致（源码 `TODO` 注明 token 待修正）：
+`ButtonDefaults.ExtraSmallIconSpacing = 4.dp`（不是 `ButtonXSmallTokens.IconLabelSpace` 的 8dp），
+`ButtonDefaults.ExtraSmallContentPadding` 为左右 12dp / 上下 6dp（不是 token 的 16dp 左右）。
+写实际按钮时用 `iconSpacingFor` / `contentPaddingFor`，不要拿原始 token 当公开默认值。
+
+⚠️ `MinHeight` 默认是 40dp；仅在显式开启实验 flag（`ComposeMaterial3Flags.isPrecisionPointerComponentSizingEnabled`，默认 `false`，且 `ComposeMaterial3Flags` 本身需 `@ExperimentalMaterial3Api`）并处于精确指针模式时才缩到 36dp：
 
 ```kotlin
 public val MinHeight: Dp
@@ -66,7 +71,7 @@ public val MinHeight: Dp
             else ButtonSmallTokens.ContainerHeight   // 40.dp
 ```
 
-鼠标/触控笔场景（`LocalIsEmphasizedPointerInput` 之类精确指针）下小按钮会缩到 36dp。写死 40dp 会与框架不一致。
+默认配置下即使接鼠标/触控笔，`ButtonDefaults.MinHeight` 仍是 40dp；36dp 是实验开关打开后的行为。
 
 ## 2. 形状矩阵
 
@@ -89,7 +94,7 @@ public val MinHeight: Dp
 | Round（默认） | Full | Full | Full | Full | Full |
 | Square | `CornerMedium` 12dp | `CornerMedium` 12dp | `CornerLarge` 16dp | `CornerExtraLarge` 28dp | `CornerExtraLarge` 28dp |
 | Pressed | `CornerSmall` 8dp | `CornerSmall` 8dp | `CornerMedium` 12dp | `CornerLarge` 16dp | `CornerLarge` 16dp |
-| Selected（toggle） | Full | Full | Full | Full | Full |
+| Selected（toggle 默认） | `CornerMedium` 12dp | `CornerMedium` 12dp | `CornerLarge` 16dp | `CornerExtraLarge` 28dp | `CornerExtraLarge` 28dp |
 
 这与官方设计规范 buttons 页的 corner sizes 表**逐格一致**，可互相印证。
 
@@ -196,7 +201,10 @@ Button(
 ) { Text("Square") }
 ```
 
-方角按钮的圆角随尺寸变化（12/12/16/28/28dp），**不要自己写 `RoundedCornerShape(16.dp)`**。
+`ButtonDefaults.squareShape` 固定取 Small 的方角（`ButtonSmallTokens.ContainerShapeSquare`，**12dp**）；
+公开 `ButtonDefaults` 没有按高度返回方角的工厂，`shapesFor(height)` 也始终用 round 外框（只按高度换
+`pressedShape`）。上表 12/12/16/28/28dp 是 `Button*Tokens.ContainerShapeSquare` 的源码 token 值；
+当前公开 API 下用 `shape = ButtonDefaults.squareShape` 得到的就是 12dp，**不要自己写 `RoundedCornerShape(16.dp)`**。
 
 ### 5.5 开关按钮
 
@@ -266,7 +274,7 @@ SplitButtonLayout(
 | trailing 图标 | 22dp |
 | trailing 内边距 | 13dp 左右对称 |
 
-- 两半各自有独立形状：左半是**左圆右方**，右半是**左方右圆**，由
+- 两半各自有独立形状：外角为大圆角，内角是**小圆角**（Small 档 `CornerValueExtraSmall` 4dp，按压态更大；不是直角），由
   `SplitButtonDefaults.leadingButtonShapesFor(buttonHeight)` /
   `trailingButtonShapesFor(buttonHeight)` 给出，**不要手写圆角**。
 - 变体：`Tonal*` / `Outlined*` / `Elevated*` 前缀的 `LeadingButton` / `TrailingButton`。
@@ -330,7 +338,7 @@ SplitButtonLayout(
 | 对比度 | 启用态与背景 **≥ 3:1**。elevated / filled / tonal 量的是**容器**；outlined / text 量的是**文字** |
 | 语义标签 | 必须与可见文字一致（`Done` / `Send` / `Reply`）；可以追加语境，但不能替换可见文字 |
 | 键盘 | `Tab` 到达按钮，`Space` / `Enter` 激活 |
-| 触控目标 | **48×48dp**。XS(32dp) / S(40dp) 必须用 `Modifier.minimumInteractiveComponentSize()` 补足 |
+| 触控目标 | **48×48dp**。`Button` 基于 `Surface`，已自动应用 `minimumInteractiveComponentSize()` 补足（XS/S 无需手动加）；仅当外层强制固定尺寸约束时才需检查 |
 | 200% 字号 | label 控制在两行内；如被截断，提供单次点击可获取完整内容的路径 |
 | 快速连点（Web） | 预期连续点击时使用修改过的 motion curve，避免重叠动画产生共振 |
 | 装饰图标 | 文字按钮内的图标 `contentDescription = null`；纯图标按钮必须给标签（走 `IconButton`） |
@@ -347,7 +355,7 @@ SplitButtonLayout(
 ## 9. 陷阱
 
 1. `Button` 没有 `size` 参数 —— 那是 `ToggleButton` 才有的。五档靠 `shapesFor(height)` + `contentPaddingFor(height)` + `Modifier.heightIn(min = height)`。
-2. `ButtonDefaults.MinHeight` 在精确指针模式下是 **36dp**，不是 40dp。
+2. `ButtonDefaults.MinHeight` 默认是 40dp；只有开启默认关闭的 `ComposeMaterial3Flags.isPrecisionPointerComponentSizingEnabled` 且处于精确指针模式时才变 36dp。
 3. 不存在 `ButtonDefaults.SmallContainerHeight`；Small 档就是 `MinHeight`。
 4. 只传 `contentPadding` 不传 `Modifier.heightIn`，高度仍被内部 `defaultMinSize(40dp)` 兜底 —— 大档位"看起来没变大"就是这个原因。
 5. `shape` 与 `shapes` 是两个不同重载；用 `shape` 会丢掉按压收缩动画。

@@ -1,6 +1,6 @@
 # M2 → M3 Migration (Compose)
 
-> Baseline **2026-12-04** / `material3` 1.5.0
+> Baseline **2026-12-18** / `material3` 1.5.0
 > Sources: official migration guide `developer.android.com/develop/ui/compose/designsystems/material2-material3`;
 > `m3.material.io/blog/compose-material-3-is-stable` (2026-11-18) — **Compose Material 2 is
 > deprecated and no longer actively maintained; every core M2 component has a stable M3 equivalent**.
@@ -89,8 +89,9 @@ Recommended starting mapping:
 | — | `labelMedium` |
 | `overline` | `labelSmall` |
 
-**Trap:** M3 `Typography` has **no `defaultFontFamily`** parameter — set `fontFamily` on each
-`TextStyle` individually (also noted in `m3e/color-typography-shape.md`).
+**Trap:** M3 `Typography` has **no `defaultFontFamily` property** — use the
+`Typography(fontFamily = …)` constructor overload to apply a family to all styles, or set
+`fontFamily` on each `TextStyle` individually (also noted in `m3e/color-typography-shape.md`).
 
 ### 3.3 Shapes
 

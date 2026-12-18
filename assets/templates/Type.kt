@@ -7,12 +7,15 @@ import androidx.compose.ui.unit.sp
 
 /**
  * M3 Typography — the 15 base type-scale styles.
- * Default font: Roboto. Replace fontFamily with your custom font if needed.
+ * Default font family: FontFamily.SansSerif (Roboto on Android). Replace fontFamily with your
+ * custom font if needed. Letter-spacing values follow the M3 type-scale spec (the 1.5.0
+ * implementation was corrected to these values in 1.6.0-alpha02).
  *
  * On the 1.5.0 line, `Typography` also exposes 15 `*Emphasized` slots
- * (`displayLargeEmphasized` … `labelSmallEmphasized`). They are intentionally not
- * re-declared here: leave them null to inherit the official `TypographyTokens` values,
- * or set them explicitly if your brand needs a different emphasized cut.
+ * (`displayLargeEmphasized` … `labelSmallEmphasized`). They are not re-declared here:
+ * passing only baseline styles to `Typography` on 1.5.0 copies those baseline styles into the
+ * emphasized slots; on 1.6.0-alpha03+ they derive from the Material emphasized type scale instead.
+ * Set them explicitly if your brand needs a specific emphasized cut.
  */
 val AppTypography = Typography(
     // Display
@@ -55,7 +58,7 @@ val AppTypography = Typography(
     ),
     // Title
     titleLarge = TextStyle(
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Normal,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = 0.sp

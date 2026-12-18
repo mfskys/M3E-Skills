@@ -1,6 +1,6 @@
 # Selection Controls — 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`CheckboxTokens.kt`、`RadioButtonTokens.kt`、`SwitchTokens.kt`、`SliderTokens.kt`、`ChipsTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -112,7 +112,7 @@
 | 控件 | 未选中 | 选中 |
 | --- | --- | --- |
 | Checkbox | `onSurfaceVariant` 描边 | `primary` 填充 + `onPrimary` 勾 |
-| Radio | `onSurfaceVariant` 描边 | `primary` 填充 + `onPrimary` 圆点 |
+| Radio | `onSurfaceVariant` 描边 | `primary`（同一个 `selectedColor` 画描边/圆点，没有 `onPrimary` 圆点） |
 | Switch | `surfaceContainerHighest` 轨道 + `outline` 描边 | `primary` 轨道 + `onPrimary` 手柄 |
 | Slider | `secondaryContainer` 轨道 + `primary` 已选区 | 同左 + `primary` 手柄 |
 | FilterChip | 描边 + `onSurfaceVariant` | `secondaryContainer` + `onSecondaryContainer` |
@@ -173,34 +173,31 @@ Switch(
 ### 5.4 滑块
 
 ```kotlin
+// ✅ 1.5.0 推荐：state-based（value-based 重载已 @Deprecated）
+val state = rememberSliderState(value = 50f, trackRange = 0f..100f)
 Slider(
-    value = value,
-    onValueChange = { value = it },   // alpha29 起必填
-    valueRange = 0f..100f,
+    state = state,
+    onValueChange = { state.value = it },   // 1.5.0 起必填，无默认值
 )
-
-// 带状态对象
-val state = rememberSliderState(value = 0.5f)
-Slider(state = state)
 
 // 垂直滑块（音量、亮度这类竖向控件）
 val vState = rememberSliderState(value = 0.5f)
 VerticalSlider(
     state = vState,
-    onValueChange = { vState.value = it },   // 或直接传 value 版本
-    topToBottom = true,                      // 默认 true：上=最大值
+    onValueChange = { vState.value = it },
+    topToBottom = false,                     // false：顶部=最大值、底部=最小值（音量/亮度常用）
 )
 
 // 区间
-val rangeState = rememberRangeSliderState()   // 对应 RangeSlider(state = ...)
+val rangeState = rememberRangeSliderState()   // 对应 RangeSlider(state = rangeState, onValueChange = { ... })
 ```
 
 `VerticalSlider` 的注意点：
 
 - 签名是 `VerticalSlider(state: SliderState, onValueChange, topToBottom = true, ...)`，
-  **必须给 `SliderState`**，没有接受裸 `Float` 的重载。
-- `topToBottom` 默认 `true`（顶部为最大值）。音量、亮度通常就是 `true`；进度条式的
-  "越往下越满"要设 `false`。
+  **必须给 `SliderState` 与 `onValueChange`**，没有接受裸 `Float` 的可见重载（旧隐藏重载仅为二进制兼容）。
+- 源码 KDoc：`topToBottom = true`（默认）表示**顶部是最小值、底部是最大值**；`false` 表示
+  底部最小、顶部最大。音量、亮度这类"顶部最大"的控件用 `false`。
 
 ### 5.5 Chip
 
@@ -255,7 +252,7 @@ FilterChip(
 | Switch | `Role.Switch`；label 描述开启后的状态，不要写成动作名 |
 | Slider | 提供 `stateDescription` 或语义 `progressBarRangeInfo`，让读屏能播报当前值 |
 | Chip | `Role.Checkbox`（FilterChip）/ `Role.Button`（AssistChip） |
-| 触控目标 | 所有控件 ≥ 48×48dp；checkbox/radio 的 state layer 是 40dp，需外层补到 48dp |
+| 触控目标 | 所有控件 ≥ 48×48dp；Checkbox / Radio / Switch 带 `onClick` 时内部已应用 `minimumInteractiveComponentSize()` 自动补足；仅当 `onClick = null` 由外层处理点击时需自行保证行高 ≥ 48dp |
 | 对比度 | 未选中描边与背景 ≥ 3:1；选中填充与勾/点 ≥ 4.5:1 |
 
 ## 8. 淘汰与替代
@@ -273,5 +270,5 @@ FilterChip(
 3. Switch 手柄尺寸随状态变化（16/24/28dp），写死会丢动效。
 4. Slider 手柄是 4dp 宽的竖条，不是圆点。
 5. Chip 选中态会**变形状**（12dp → 全圆），只改颜色不够。
-6. `Checkbox` 的 state layer 只有 40dp，小于 48dp 的触控目标要求，外层要补。
+6. `Checkbox` / `RadioButton` 带 `onClick` 时内部已自动用 `minimumInteractiveComponentSize()` 补到 48dp；只有 `onClick = null` 由外层接管点击时才需要自行保证外层触控区 ≥ 48dp。
 7. 静态列表里用 `Modifier.clickable` 让整行可点，比只让 18dp 的方框可点好得多。

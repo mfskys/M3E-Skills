@@ -37,15 +37,26 @@ METADATA_URL = ("https://dl.google.com/android/maven2/{group_path}/{artifact}/"
 TRACKED = [
     ("androidx.compose.material3", "material3", "Compose Material 3"),
     ("androidx.compose.material3", "material3-adaptive-navigation-suite", "M3 adaptive nav suite"),
+    ("androidx.compose.material3", "material3-a2ui", "material3-a2ui"),
+    ("androidx.compose.material3.adaptive", "adaptive", "M3 adaptive"),
     ("androidx.compose.ui", "ui", "Compose UI (core)"),
     ("androidx.compose.foundation", "foundation", "Compose Foundation"),
+    ("androidx.compose", "compose-bom", "Compose BOM"),
+    ("androidx.compose", "compose-bom-alpha", "Compose BOM (alpha)"),
     ("androidx.navigation3", "navigation3-runtime", "Navigation 3"),
+    ("androidx.lifecycle", "lifecycle-runtime-compose", "Lifecycle"),
+    ("androidx.activity", "activity-compose", "Activity"),
+    ("androidx.window", "window", "WindowManager"),
 ]
 
+# Artifacts whose Maven metadata still lists a long-abandoned pre-release that
+# is not the current preview channel; ignore `pre` for these.
+NO_PRE = {"compose-bom"}
+
 # What the docs currently pin, as regexes applied to version-baseline.md.
-# Each pattern must match the full version string (e.g. "1.6.0-alpha02").
-# Pre-release patterns are anchored to the bolded version-matrix cell
-# ("**1.14.0-alpha02**") so historical churn-log mentions don't false-match.
+# Each pattern must match the full version string (e.g. "1.6.0-alpha03").
+# Pre-release patterns are anchored to the version-matrix cells
+# ("**1.14.0-alpha03**") so historical churn-log mentions don't false-match.
 # Update these when the baseline is refreshed — the script tells you whether
 # the doc still matches Maven.
 DOC_PINS = {
@@ -54,8 +65,15 @@ DOC_PINS = {
         "pre": re.compile(r"\*\*1\.6\.0-alpha\d+\*\*"),
     },
     "M3 adaptive nav suite": {
-        "stable": re.compile(r"adaptive-navigation-suite..?1\.\d+\.\d+(?!-)"),
-        "pre": re.compile(r"adaptive-navigation-suite.{0,40}?1\.6\.0-alpha\d+"),
+        "stable": re.compile(r"\*\*1\.5\.0\*\*"),
+        "pre": re.compile(r"\*\*1\.6\.0-alpha\d+\*\*"),
+    },
+    "material3-a2ui": {
+        "pre": re.compile(r"material3-a2ui.{0,80}?1\.0\.0-alpha\d+", re.S),
+    },
+    "M3 adaptive": {
+        "stable": re.compile(r"Compose Material 3 Adaptive \| \*\*1\.\d+\.\d+\*\*"),
+        "pre": re.compile(r"\*\*1\.4\.0-alpha\d+\*\*"),
     },
     "Compose UI (core)": {
         "stable": re.compile(r"androidx\.compose\.ui:ui:1\.\d+\.\d+(?!-)"),
@@ -65,9 +83,27 @@ DOC_PINS = {
         "stable": re.compile(r"foundation:foundation:1\.\d+\.\d+(?!-)"),
         "pre": re.compile(r"\*\*1\.14\.0-alpha\d+\*\*"),
     },
+    "Compose BOM": {
+        "stable": re.compile(r"compose-bom:2026\.\d+\.\d+"),
+    },
+    "Compose BOM (alpha)": {
+        "stable": re.compile(r"compose-bom-alpha:2026\.\d+\.\d+"),
+    },
     "Navigation 3": {
         "stable": re.compile(r"Navigation 3 \| \*\*1\.\d+\.\d+\*\*"),
         "pre": re.compile(r"navigation3-runtime:1\.3\.0-alpha\d+"),
+    },
+    "Lifecycle": {
+        "stable": re.compile(r"Lifecycle \| \*\*2\.\d+\.\d+\*\*"),
+        "pre": re.compile(r"\*\*2\.12\.0-(?:alpha|beta|rc)\d+\*\*"),
+    },
+    "Activity": {
+        "stable": re.compile(r"Activity \| \*\*1\.\d+\.\d+\*\*"),
+        "pre": re.compile(r"Activity.{0,40}?\*\*1\.14\.0-alpha\d+\*\*", re.S),
+    },
+    "WindowManager": {
+        "stable": re.compile(r"WindowManager \| \*\*1\.\d+\.\d+\*\*"),
+        "pre": re.compile(r"WindowManager.{0,40}?\*\*1\.6\.0-alpha\d+\*\*", re.S),
     },
 }
 
@@ -126,6 +162,8 @@ def main():
             drift.append(label)
             continue
         stable, pre = latest_versions(versions)
+        if artifact in NO_PRE:
+            pre = None
         print(f"{label}")
         print(f"  Maven latest : stable={stable}  pre-release={pre}  (metadata {last_updated})")
         recorded = doc_records(label)

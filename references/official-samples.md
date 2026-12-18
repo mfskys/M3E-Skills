@@ -113,7 +113,7 @@ https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/materi
 | 源 | 用途 | 备注 |
 | --- | --- | --- |
 | `developer.android.com/develop/ui/compose/designsystems/material3` | M3 in Compose 主指南 | 最后更新 **2026-10-19**；含动态取色、类型表、无障碍对比、系统 UI |
-| `developer.android.com/jetpack/androidx/releases/compose-material3` | 版本门槛与变更 | 当前 rc01（2026-11-04） |
+| `developer.android.com/jetpack/androidx/releases/compose-material3` | 版本门槛与变更 | 当前稳定 1.5.0 / 最新预览 1.6.0-alpha03（2026-12-16） |
 | `developer.android.com/reference/kotlin/androidx/compose/material3/package-summary` | API 参考 | 与源码可能不同步，签名以源码为准 |
 | `references/recipes/` | 实现规格 | 变体 / 数值 / 代码 / 规则，按组件家族组织 |
 | `fonts.google.com/icons` | Material Symbols | `material-icons-*` 已不推荐 |

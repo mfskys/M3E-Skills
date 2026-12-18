@@ -1,6 +1,6 @@
 # Pickers（日期 / 时间选择）— 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`DatePickerModalTokens.kt`、`DateInputModalTokens.kt`、`TimePickerTokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -10,17 +10,21 @@
 | --- | --- | --- | --- |
 | 日期选择（日历） | `DatePickerDialog` + `DatePicker` | **360 × 568dp** | ✅ |
 | 日期范围（日历） | `DatePickerDialog` + `DateRangePicker` | 360 × 568dp | ✅ |
-| 日期输入（文字） | `DatePickerDialog` + `DateInput` | **328 × 512dp** | ✅ |
+| 日期输入（文字） | `DatePickerDialog` + `DatePicker`（`DisplayMode.Input`） | **328 × 512dp** | ✅ |
 | 停靠日期选择 | `DatePicker`（非模态，嵌在页面里） | 跟随容器 | ✅ |
 | 时间选择（表盘） | `TimePickerDialog` + `TimePicker` | 跟随内容 | ✅ |
 | 时间选择（vibrant 配色） | `VibrantTimePickerDialog` + `TimePicker` | 跟随内容 | ✅ |
 | 时间输入（文字） | `TimePickerDialog` + `TimeInput` | 跟随内容 | ✅ |
 
-⚠️ `DateInput` / `TimeInput` 在 **alpha29** 起迁到了 `TextFieldState` API，旧签名已变。
+⚠️ 源码中**没有公开的 `DateInput` / `DateRangeInput` composable**；日期输入模式通过
+`rememberDatePickerState(initialDisplayMode = DisplayMode.Input)` + `DatePicker` 使用（`DateInputModalTokens` 只是内部 token）。
+`TimeInput` 仍使用 `TimePickerState`（并非 `TextFieldState` API）。
 
 **`VibrantTimePickerDialog`** 是 `TimePickerDialog` 的 vibrant 配色变体（1.5.0 API 参考中两者并存，
 都指向 `time-pickers` 设计页）。它的前身 `RichTimePickerDialog`（`richColors`）在 **alpha27 改名
-删除**——见到旧名直接换 `VibrantTimePickerDialog`（`vibrantColors`）。
+删除**——见到旧名直接换 `VibrantTimePickerDialog`。注意 `vibrantColors()` 是
+`TimePickerDefaults` / `TimeInputDefaults` 的参数工厂；对话框本身用
+`TimePickerDialogDefaults.vibrantContainerColor` 等。
 
 ## 1. 尺寸矩阵（源码 token）
 
@@ -40,7 +44,7 @@
 | 年份格 | **72dp × 36dp** |
 | 星期标签 | `bodyLarge` |
 
-### 日期输入（文字模态）
+### 日期输入（文字模态，DisplayMode.Input）
 
 | Token | 值 |
 | --- | --- |
@@ -73,11 +77,11 @@
 | 元素 | 颜色 |
 | --- | --- |
 | 弹窗容器 | `surfaceContainerHigh` |
-| Header 背景 | `surfaceContainerHigh`（范围选择时另有 `primaryContainer` 强调） |
+| Header 背景 | `surfaceContainerHigh`（范围强调用 `secondaryContainer`，不用 `primaryContainer`） |
 | 选中日期格 | `primary` / `onPrimary` |
 | 今天（未选中） | 1dp `primary` 描边 |
 | 范围选择中间段 | `secondaryContainer` / `onSecondaryContainer` |
-| 星期标签 | `onSurfaceVariant` |
+| 星期标签 | `onSurface` |
 | 表盘 | `surfaceContainerHighest`，指针 `primary` |
 
 ## 4. 状态
@@ -133,8 +137,9 @@ DatePickerDialog(onDismissRequest = { }, confirmButton = { }) {
 ### 5.3 日期输入（不需要日历视图时）
 
 ```kotlin
+val inputState = rememberDatePickerState(initialDisplayMode = DisplayMode.Input)
 DatePickerDialog(onDismissRequest = { }, confirmButton = { }) {
-    DateInput(state = rememberDatePickerState())   // 328×512dp，比日历窄
+    DatePicker(state = inputState)   // Input 模式：328×512dp，比日历窄
 }
 ```
 
@@ -207,7 +212,7 @@ DatePicker(
 
 | 项 | 说明 |
 | --- | --- |
-| `DateInput` / `TimeInput` 旧签名 | alpha29 起迁到 `TextFieldState` |
+| `DateInput` / `TimeInput` 旧签名 | 不存在公开 `DateInput`（用 `DatePicker` + `DisplayMode.Input`）；`TimeInput` 仍用 `TimePickerState` |
 | 用模态日历选生日/远期日期 | 改用日期输入或停靠式 |
 | 响应式放大日期弹窗 | 固定尺寸，需要大就换停靠式 |
 | `DateInputModal` 的 328dp 当成 360dp | 两者宽度差 32dp，不要混用 |
@@ -215,7 +220,7 @@ DatePicker(
 ## 9. 陷阱
 
 1. `DatePicker` 与 `DateRangePicker` 是**两个不同 composable**，state 也不同。
-2. `DateInput` 的弹窗尺寸（328×512）比 `DatePicker`（360×568）小，写死 360 会错。
+2. 日期**输入模式**（`DisplayMode.Input`）的弹窗尺寸（328×512）比日历模式 `DatePicker`（360×568）小，写死 360 会错；不要找 `DateInput` composable。
 3. 所有日期 API 用 **UTC 毫秒**，展示时要换算本地时区。
 4. `TimePicker` 的 `is24Hour` 要跟随系统，别硬编码 `true`。
 5. 日期格只有 40dp，低于 48dp 触控标准。

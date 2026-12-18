@@ -1,6 +1,6 @@
 # Navigation（导航）— 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`NavigationBarTokens.kt`、`NavigationRail{Collapsed,Expanded}Tokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
 
@@ -31,7 +31,7 @@ M3E 把导航组件整体重排了一遍。**三个基线组件被淘汰**，替
 | --- | --- |
 | `ContainerHeight` | **64dp** |
 | `TallContainerHeight` | **80dp**（带更多内容时） |
-| `ContainerElevation` | `Level2` |
+| `ContainerElevation` | token `Level2`，但 `NavigationBarDefaults.Elevation` 实际默认 **`Level0`**（0dp） |
 | `ItemActiveIndicatorShape` | `CornerFull` |
 | `ItemActiveIndicatorIconLabelSpace` | 4dp |
 | `ItemBetweenSpace` | 0dp |
@@ -59,7 +59,7 @@ M3E 把导航组件整体重排了一遍。**三个基线组件被淘汰**，替
 
 | 元素 | 规则 |
 | --- | --- |
-| 容器 | `surfaceContainer` 一档；不要用多个颜色区分 item |
+| 容器 | `NavigationBar` 与 modal 宽轨用 `surfaceContainer`；折叠态 `NavigationRail` / `WideNavigationRail` 用 `surface`；不要用多个颜色区分 item |
 | 激活图标 | `onSecondaryContainer`（在 `secondaryContainer` 指示器内） |
 | 未激活图标/文字 | `onSurfaceVariant` |
 | 激活指示器 | `secondaryContainer`，**只出现在当前 destination 上** |
@@ -81,7 +81,6 @@ M3E 把导航组件整体重排了一遍。**三个基线组件被淘汰**，替
 ### 5.1 短导航栏（M3E 推荐）
 
 ```kotlin
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 ShortNavigationBar {
     ShortNavigationBarItem(
         selected = selected == 0,
@@ -134,7 +133,7 @@ public enum class WideNavigationRailValue { Collapsed, Expanded }
 ```kotlin
 ModalWideNavigationRail(
     state = rememberWideNavigationRailState(),
-    properties = ModalWideNavigationRailProperties(),
+    expandedProperties = ModalWideNavigationRailProperties(),
 ) { /* items */ }
 ```
 

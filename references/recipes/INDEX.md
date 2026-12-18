@@ -44,7 +44,7 @@
 | `tabs.md` | Primary / Secondary / 可滚动（含已废弃的 `TabRow` / `ScrollableTabRow`）/ `LeadingIconTab` | ✅ |
 | `text-fields.md` | TextField / Outlined / Secure / ScrollField / 搜索 | ✅ |
 | `selection.md` | Checkbox / Radio / Switch / Slider / Chips + 选型决策表 | ✅ |
-| `pickers.md` | Date / DateRange / DateInput / Time | ✅ |
+| `pickers.md` | Date / DateRange / Date input mode / Time | ✅ |
 | `containers.md` | Card / Dialog / BottomSheet / Menu / ListItem | ✅ |
 | `feedback.md` | Progress / Loading / Snackbar / Tooltip / Badge / Divider | ✅ |
 | `carousel.md` | multi-browse / uncontained / hero | ✅ |

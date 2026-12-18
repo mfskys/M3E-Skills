@@ -1,6 +1,6 @@
 # FAB（Floating Action Button）— 实现规格
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 数值来源：`FloatingActionButton.kt`、`Fab{Small,Baseline,Medium,Large}Tokens.kt`、
 > `ExtendedFab{Small,Medium,Large}Tokens.kt`
 > 设计意图：官方站点对应页面（已融合进本文件）
@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | — | `FloatingActionButton` | **56dp** | ✅ 这就是 M3E 说的 "small FAB" |
 | Small | `SmallFloatingActionButton` | **40dp** | ⚠️ **不再推荐**（保留 API） |
-| Medium | `MediumFloatingActionButton` | **80dp** | ✅ M3E 新增，需 opt-in |
+| Medium | `MediumFloatingActionButton` | **80dp** | ✅ M3E 新增（1.5.0 已无 opt-in） |
 | Large | `LargeFloatingActionButton` | **96dp** | ✅ |
 
 > 命名陷阱：M3E 设计语言里的 "small FAB" = **56dp**（`FloatingActionButton`），
@@ -44,8 +44,12 @@
 | --- | --- | --- | --- | --- |
 | `ContainerWidth` | 40dp | 56dp | 80dp | 96dp |
 | `ContainerHeight` | 40dp | 56dp | 80dp | 96dp |
-| `IconSize` | 24dp | 24dp | **28dp** | **32dp** |
-| `ContainerShape` | `CornerMedium` 12dp | `CornerLarge` 16dp | 继承 16dp | `CornerExtraLarge` 28dp |
+| `IconSize` | 24dp | 24dp | **28dp** | **32dp token / 36dp 公开常量** |
+| `ContainerShape` | `CornerMedium` 12dp | `CornerLarge` 16dp | `CornerLargeIncreased` **20dp** | `CornerExtraLarge` 28dp |
+
+⚠️ Large 圆形 FAB 的 token 写 `IconSize = 32dp`，但公开 `FloatingActionButtonDefaults.LargeIconSize`
+实际是 **36dp**（源码注释 `FabLargeTokens.IconSize is incorrect`）；写代码用公开常量，
+扩展 FAB 的 Large 图标才是 32dp。
 
 ### 扩展
 
@@ -55,14 +59,14 @@
 | `IconSize` | 24dp | 28dp | 32dp |
 | `IconLabelSpace` | 8dp | 16dp | 20dp |
 | `LeadingSpace` / `TrailingSpace` | 16dp | 26dp | 28dp |
-| `ContainerShape` | `CornerLarge` 16dp | 继承 16dp | `CornerExtraLarge` 28dp |
+| `ContainerShape` | `CornerLarge` 16dp | `CornerLargeIncreased` **20dp** | `CornerExtraLarge` 28dp |
 
-FAB 的图标尺寸**随档位变化**（24/28/32dp），扩展 FAB 的内边距也是（16/26/28dp）。
-不要给所有尺寸统一写 56dp / 24dp icon。
+FAB 的图标尺寸**随档位变化**（圆形 24/28/36dp，Large 用公开常量 36dp；扩展 24/28/32dp），
+扩展 FAB 的内边距也是（16/26/28dp）。不要给所有尺寸统一写 56dp / 24dp icon。
 
 ## 2. 形状
 
-- 圆形 FAB 用 `FloatingActionButtonDefaults.shape`（随档位：12 / 16 / 16 / 28dp）。
+- 圆形 FAB 默认形状按档位用 `FloatingActionButtonDefaults.smallShape`（12dp）/ `mediumShape`（**20dp**）/ `largeShape`（28dp）；`shape` 只是 baseline 的 16dp 形状，不是"随档位变化"的属性。
 - 扩展 FAB 用各自的 `smallExtendedFabShape` / `mediumExtendedFabShape` / `largeExtendedFabShape`
   或 `extendedFabShape`（基线）。
 - 需要 squircle / 自定义形状时传 `shape`，但**保持与档位一致的大小**，否则视觉重量会错。
@@ -98,7 +102,6 @@ FAB 的图标尺寸**随档位变化**（24/28/32dp），扩展 FAB 的内边距
 ```kotlin
 FloatingActionButton(onClick = {}) { Icon(Icons.Filled.Add, contentDescription = "Add") }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 MediumFloatingActionButton(onClick = {}) { Icon(Icons.Filled.Add, contentDescription = "Add") }
 
 LargeFloatingActionButton(onClick = {}) { Icon(Icons.Filled.Add, contentDescription = "Add") }
@@ -199,7 +202,7 @@ FAB 容器与它所在的 surface 必须**对比足够**（否则会"陷"进背�
 ## 9. 陷阱
 
 1. M3E 的 "small FAB" 是 **56dp**（`FloatingActionButton`），不是 `SmallFloatingActionButton`（40dp）。
-2. `MediumFloatingActionButton` 需要 `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`。
+2. `MediumFloatingActionButton` 在 1.5.0 / 1.6.0-alpha03 已不需要 `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`（只有 KDoc 的 `@material3expressive` 标签）。
 3. 三档图标尺寸不同（24/28/32dp），统一 24dp 会让大 FAB 显得空。
 4. 扩展 FAB 可以没有图标，但**不能有图标没有文字**。
 5. 不要给卡片、列表项单独加 FAB。

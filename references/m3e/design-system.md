@@ -1,11 +1,11 @@
 # Material 3 Expressive 设计语言总览
 
-核对日期：**2026-10-23** ｜ 标记约定：✅ 官方原文已核对 / ⚠️ 需自行复核 / 🚧 实验性 API
+核对日期：**2026-12-18** ｜ 标记约定：✅ 官方原文已核对 / ⚠️ 需自行复核 / 🚧 实验性 API
 
 | 来源 | 说明 |
 | --- | --- |
 | Compose 中的 Material Design 3（官方）✅ | https://developer.android.com/develop/ui/compose/designsystems/material3 ｜ 页面更新 2026-09-08 |
-| Compose Material 3 版本说明（官方）✅ | https://developer.android.com/jetpack/androidx/releases/compose-material3 ｜ 页面更新 2026-09-09 |
+| Compose Material 3 版本说明（官方）✅ | https://developer.android.com/jetpack/androidx/releases/compose-material3 ｜ 页面更新 2026-12-16 |
 | `m3.material.io` ⚠️ | 站点为 CSR SPA，正文无法抓取，**规范细节需人工查阅** |
 
 ---
@@ -133,7 +133,7 @@ val colorScheme = when {
 
 ## 八、M3E 落地策略建议（已按"激进策略"更新）
 
-> 📌 本项目采用 **`material3 = 1.5.0-rc01`**，即 **M3E 全套组件都可用**。
+> 📌 本项目采用 **`material3 = 1.5.0`**（2026-11-18 正式稳定版；另可选用 `1.6.0-alpha03` 预览），即 **M3E 全套组件都可用**。
 > 见 `../version-baseline.md`。
 
 1. **主题先行**：先用 `MaterialTheme` + 动态取色把三大子系统接好，

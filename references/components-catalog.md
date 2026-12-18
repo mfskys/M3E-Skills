@@ -5,8 +5,8 @@ Organized catalog of all Material 3 / Material 3 Expressive components available
 require `@ExperimentalMaterial3ExpressiveApi` on the **1.5.0** line — others graduated
 non-experimental (Flexible AppBars, FloatingToolbar, ButtonGroup APIs, SearchBarState).
 
-**Version baseline (2026-12-04):** full M3E = `material3` **1.5.0** (stable since 2026-11-18) or
-the latest pre-release **1.6.0-alpha01**; the older **1.4.0** line lacks the full Expressive set.
+**Version baseline (2026-12-18):** full M3E = `material3` **1.5.0** (stable since 2026-11-18) or
+the latest pre-release **1.6.0-alpha03**; the older **1.4.0** line lacks the full Expressive set.
 See `references/version-baseline.md` and `references/m3e/components.md`.
 Signatures in this catalog were re-checked against the `androidx-main` source on 2026-10-23
 (API surface re-checked from `api/current.txt` on 2026-11-10; 1.5.0 stable shipped without API
@@ -35,7 +35,7 @@ Key params: `onClick`, `modifier`, `enabled`, `shape` **或** `shapes`（两个�
 `colors` (ButtonColors), `elevation` (ButtonElevation), `border`, `contentPadding`, `interactionSource`.
 
 Default shape: `ButtonDefaults.shape` → `CornerFull`（`CircleShape`，真 pill，不是 `RoundedCornerShape(20.dp)`）。
-方角用 `ButtonDefaults.squareShape`，圆角随尺寸变化 12/12/16/28/28dp。
+方角用 `ButtonDefaults.squareShape`（公开属性固定为 Small 的方角 **12dp**；各档 `ContainerShapeSquare` token 为 12/12/16/28/28dp，但公开 API 没有按高度取方角的工厂）。
 
 **五档尺寸（32/40/56/96/136dp）、形状矩阵、颜色矩阵与完整写法见
 `references/recipes/buttons.md`** —— `Button` 没有 `size` 参数，靠 `shapesFor(height)` +
@@ -50,7 +50,7 @@ Default shape: `ButtonDefaults.shape` → `CornerFull`（`CircleShape`，真 pil
 | Composable | Size | Status | Usage |
 |------------|------|--------|-------|
 | `FloatingActionButton` | 56dp | ✅ 推荐 — 这就是 M3E 说的 "small FAB" | Primary screen action |
-| `MediumFloatingActionButton` | 80dp | ✅ **[M3E] 新增** (`@ExperimentalMaterial3ExpressiveApi`) | |
+| `MediumFloatingActionButton` | 80dp | ✅ **[M3E] 新增** | |
 | `LargeFloatingActionButton` | 96dp | ✅ 推荐 | Prominent action |
 | `SmallFloatingActionButton` | 40dp | ⚠️ **M3E 不再推荐** | 仅面向 stable M3 的旧代码 |
 | `ExtendedFloatingActionButton` | small 56 / medium 80 / large 96 | ⚠️ baseline 56dp 不再推荐，用 small extended FAB | Action with label |
@@ -59,7 +59,7 @@ Default shape: `ButtonDefaults.shape` → `CornerFull`（`CircleShape`，真 pil
 > 不是 API 里的 `SmallFloatingActionButton`（40dp，已不推荐）。按设计稿选尺寸时认 dp 值，别认 API 名字。
 
 **[M3E]** `ToggleFloatingActionButton` — FAB that morphs between two states with animation.
-Uses `ToggleFloatingActionButtonScope`. Requires `@ExperimentalMaterial3ExpressiveApi`.
+Uses `ToggleFloatingActionButtonScope`.
 
 **[M3E]** `FloatingActionButtonMenu` — FAB that expands into a vertical menu.
 Uses `FloatingActionButtonMenuScope`.
@@ -76,7 +76,7 @@ Uses `FloatingActionButtonMenuScope`.
 - **standard** — `ButtonGroup { clickableItem / toggleableItem / customItem }`；按压时自己变宽、
   相邻按钮被压缩（`expandedRatio`，默认 0.15f），放不下自动进溢出菜单（`overflowIndicator` 必填）
 - **connected** — `FlowRow` + `ToggleButton` + `ButtonGroupDefaults.connected{Leading,Middle,Trailing}ButtonShapes()`，
-  靠负间距 `ConnectedSpaceBetween` 咬合；**这是 SegmentedButton 的官方替代**
+  靠 +2dp 间距 `ConnectedSpaceBetween` 与互补圆角咬合；**这是 SegmentedButton 的官方替代**
 - 尺寸：`ToggleButtonSize` 五档（ExtraSmall / Small 默认 / Medium / Large / ExtraLarge）
 - 形状：round / square 两套（圆角随尺寸变化 12/12/16/28/28dp，见 `recipes/buttons.md` §2）
 - 选择模式：单选 / 多选 / 必选
@@ -133,7 +133,7 @@ navigation rail**（`WideNavigationRail` / `ModalWideNavigationRail`）。仅在
 | `TwoRowsTopAppBar` **[M3E]** | Flexible | 双行标题 + 副标题 |
 
 Scroll behaviors: `pinnedScrollBehavior`, `enterAlwaysScrollBehavior`,
-`enterAlwaysCollapsedScrollBehavior`, `exitUntilCollapsedScrollBehavior`.
+`exitUntilCollapsedScrollBehavior`（没有 `enterAlwaysCollapsedScrollBehavior`）。
 Also: `TopAppBarScrollBehavior`, `TopAppBarDefaults`.
 
 ### Bottom App Bar (M3 — retired in M3E)
@@ -160,8 +160,8 @@ Supporting types: `FloatingToolbarScrollBehavior`, `FloatingToolbarState`,
 `AppBarRow` / `AppBarColumn` + `clickableItem(icon, label, onClick)` — overflow containers used as
 `trailingContent` of floating toolbars (items that don't fit move into an overflow menu).
 
-### Search Bar (prefer slot API on 1.5.0-alpha)
-- `SearchBarState` + slot-based `SearchBar` **[M3E]** — stable since **1.5.0-alpha24** (old
+### Search Bar (slot API on 1.5.0)
+- `SearchBarState` + slot-based `SearchBar` **[M3E]** — available since **1.5.0-alpha24** (old
   extension / `onExpandedChange` APIs deprecated)
 - `ExpandedDockedSearchBarWithGap`, `ExpandedFullScreenContainedSearchBar` — non-experimental alpha23+
 - `AppBarWithSearch` **[M3E]** — replaces `TopSearchBar`
@@ -279,7 +279,7 @@ State: `ExposedDropdownMenuAnchorType`, `ExposedDropdownMenuBoxScope`.
   `progress: () -> Float` makes them determinate. Requires `@ExperimentalMaterial3ExpressiveApi`.
 - `LinearWavyProgressIndicator` / `CircularWavyProgressIndicator` — wavy track styles
   (function names are `*WavyProgressIndicator`, not `WavyProgressIndicator`).
-- `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)` for pull-to-refresh.
+- `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)` for pull-to-refresh (requires `@ExperimentalMaterial3ExpressiveApi`).
 
 ### Snackbar (M3 — stable)
 `Snackbar`, `SnackbarHost` + `SnackbarHostState`.

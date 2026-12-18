@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
  * palette instead, swap the light branch for `expressiveLightColorScheme()` (import it from
  * `androidx.compose.material3`).
  *
- * Requires `material3:1.5.0-beta02` or newer: `MaterialExpressiveTheme` and the 8-parameter
+ * Requires `material3:1.5.0` or newer: `MaterialExpressiveTheme` and the 8-parameter
  * `Shapes` used by Shape.kt do not exist on the stable 1.4.0 line.
  */
 @Composable

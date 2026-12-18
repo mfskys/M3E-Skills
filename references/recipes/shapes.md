@@ -1,6 +1,6 @@
 # Shapes — 实现规格（M3E 形状体系与形变）
 
-> 基线 **2026-12-04** / `material3` 1.5.0 + Compose 1.13
+> 基线 **2026-12-18** / `material3` 1.5.0 + Compose 1.13
 > 官方出处：
 > - `developer.android.com/reference/kotlin/androidx/compose/material3/MaterialShapes`（API 参考）
 > - `developer.android.com/develop/ui/compose/graphics/draw/shapes`（graphics-shapes 指南）
@@ -16,6 +16,9 @@
 | 多边形与形变 | `PolygonShape` / `MorphPolygonShape` | **`androidx.compose.foundation.shape`**（注意不在 material3） | 动态绘制、状态形变动画 |
 
 8 档 `Shapes` 签名见 `m3e-api-signatures.md`；各档 token 数值见 `design-tokens.md`，本文件不复制。
+`1.6.0-alpha02` 起 `Shapes` 新增 `full` / `none` 槽位（`ShapeDefaults.Full` / `ShapeDefaults.None`，
+对应 `CornerFull` / `CornerNone` token，可通过 `MaterialTheme.shapes` 覆盖），并修复了 `Shapes.copy()`
+重置 `largeIncreased` / `extraLargeIncreased` / `extraExtraLarge` 的问题；1.5.0 稳定线仍是 8 档。
 
 ## 1. MaterialShapes 预设全集
 

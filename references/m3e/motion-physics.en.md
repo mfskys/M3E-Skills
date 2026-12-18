@@ -1,6 +1,6 @@
 # M3E Motion Physics System
 
-Verified: **2026-12-04**
+Verified: **2026-12-18**
 
 | Content | Source | Confidence |
 | --- | --- | --- |

@@ -1,15 +1,15 @@
 # M3E Compose API & Migration
 
-Verified: **2026-10-23**
-Sources: Compose Material 3 official release notes (page updated 2026-10-21) ✅ +
+Verified: **2026-12-18**
+Sources: Compose Material 3 official release notes (page updated 2026-12-16) ✅ +
 Material Design 3 for Compose (page updated 2026-10-19) ✅ +
 `androidx/androidx` source tree (`androidx-main`, file-by-file) ✅
 
 ---
 
 > 📌 **Version policy**: this project **adopts the newest versions (including Alpha/Beta/RC)** —
-> i.e. `material3 = 1.5.0` (stable; `1.6.0-alpha01` available as a preview), see `../version-baseline.md`.
-> Mentions of the "stable line (1.4.0)" below are **channel status notes only**, not our choice.
+> i.e. `material3 = 1.5.0` (stable; `1.6.0-alpha03` available as a preview), see `../version-baseline.md`.
+> Mentions of the "old stable line (1.4.0)" below are **historical channel notes only**; the current stable line is `1.5.0`.
 
 ## 1. Version gates quick reference
 
@@ -19,25 +19,25 @@ Material Design 3 for Compose (page updated 2026-10-19) ✅ +
 | Dynamic color (`dynamicLightColorScheme` etc.) | Early M3, needs **API 31+** | ✅ Stable |
 | Component animations switch to `MotionScheme` | **1.4.0** | ✅ Stable |
 | `MotionScheme.standard()` / `expressive()` | Since 1.4.0-alpha02 (renamed from `standardMotionScheme`/`expressiveMotionScheme`) | Version-dependent |
-| `MaterialExpressiveTheme`, `expressiveLightColorScheme` | 1.5.0-alpha18 | ⚠️ 1.5.0 line |
+| `MaterialExpressiveTheme`, `expressiveLightColorScheme` | 1.5.0-alpha18 | ✅ Stable on 1.5.0 (no experimental opt-in) |
 | `ToggleButton` / FAB Menu | 1.4.0-alpha19 | ⚠️ 1.5.0 line |
 | `ButtonGroup` | 1.4.0-alpha22 | ⚠️ 1.5.0 line |
 | `SplitButtonLayout` (**no `SplitButton` composable**) | 1.4.0-alpha20 | ⚠️ 1.5.0 line |
 | Flexible TopAppBar family / `FlexibleBottomAppBar` | 1.5.0-alpha23 | ⚠️ 1.5.0 line |
-| `FloatingToolbar` | 1.5.0-alpha22 | ⚠️ 1.5.0 line |
+| `HorizontalFloatingToolbar` / `VerticalFloatingToolbar` (no `FloatingToolbar` composable) | 1.5.0-alpha22 | ⚠️ 1.5.0 line |
 | `SearchBarState` + slot `SearchBar` | 1.5.0-alpha24 | ⚠️ 1.5.0 line |
-| `carouselParallaxScrollEffect` | 1.5.0-alpha28 | ⚠️ 1.5.0 line |
+| `carouselParallaxScrollEffect` | 1.5.0-alpha28; promoted stable and API revised in 1.6.0-alpha03 | 1.5.0 line / stable on 1.6.0 preview line |
 | `material3-ripple` | 1.5.0-alpha24 | ⚠️ 1.5.0 line (separate library) |
 | `PolygonShape` in-place transform API | 1.5.0-beta01 | ⚠️ 1.5.0 line |
 | `CarouselDefaults.ItemSpacing` / `.ContentPadding` | 1.5.0-beta01 | ⚠️ 1.5.0 line |
 
-**Key conclusion**: **the full M3E component set currently exists only on the 1.5.0 line**
-(which entered beta on 2026-10-07).
-The stable line (1.4.0) ships "M3 + MotionScheme + partial Expressive" without the full M3E new components.
+**Key conclusion**: **the full M3E component set lives on the 1.5.0 stable line**
+(stable since 2026-11-18; plus the 1.6.0-alpha03 preview).
+The older stable line (1.4.0) ships "M3 + MotionScheme + partial Expressive" without the full M3E new components.
 
 ---
 
-## 2. Breaking changes on the stable line (1.4.0)
+## 2. Breaking changes on the old stable line (1.4.0)
 
 | Change | Impact / handling |
 | --- | --- |
@@ -53,13 +53,13 @@ The stable line (1.4.0) ships "M3 + MotionScheme + partial Expressive" without t
 
 ```
 1. Lock the version policy
-   ├─ Stable: material3 = 1.4.0 (via BOM), stable components + MotionScheme only
-   └─ Full:   material3 = 1.5.0-betaNN (compose-bom-alpha already covers material3; usually no explicit version)
+   ├─ Stable: material3 = 1.5.0 (via BOM 2026.12.00)
+   └─ Preview: material3 = 1.6.0-alpha03 (compose-bom-alpha 2026.12.01)
 
 2. Theme layer
    ├─ Light/dark ColorScheme (Material Theme Builder → Color.kt / Theme.kt)
    ├─ Dynamic color: API 31+ check + fallback
-   └─ (optional) MaterialExpressiveTheme + expressiveLightColorScheme ⚠️alpha
+   └─ (optional) MaterialExpressiveTheme + expressiveLightColorScheme (stable since 1.5.0)
 
 3. Motion layer
    └─ All custom animations take specs from MaterialTheme.motionScheme
@@ -71,7 +71,7 @@ The stable line (1.4.0) ships "M3 + MotionScheme + partial Expressive" without t
 
 5. Component layer (incremental)
    ├─ Replace first: TopAppBar → Flexible family, SearchBar → slot version, bottom bars
-   └─ Then add: ToggleButton / ButtonGroup / SplitButton / FAB Menu / Carousel
+   └─ Then add: ToggleButton / ButtonGroup / SplitButtonLayout / FAB Menu / Carousel
 
 6. Verify
    ├─ Dark mode + dynamic color + large font scale
@@ -88,7 +88,7 @@ The 1.5.0 line saw **many renames and removals** over months, e.g.:
 | Version | Change |
 | --- | --- |
 | beta01 | `TopAppBarDefaults.enterAlwaysScrollBehavior` `reverseLayout` overload restored as deprecated; `SliderState` `DraggableState` restored (binary compat); `PolygonShape` now in-place `transform {}` / `copy()`, `CornerRounding` moved to top level with `dp()` / `fraction()`; `HorizontalCenteredHeroCarousel` `maxItemWidth` → `preferredItemWidth`; new `CarouselDefaults.ItemSpacing` / `.ContentPadding` |
-| alpha29 | **Source-breaking**: `Slider`/`RangeSlider` `onValueChange` now required and reordered; `TimeInput`/`DateInput` moved to the new `TextFieldState` text-field API |
+| alpha29 | **Source-breaking**: `Slider`/`RangeSlider` `onValueChange` now required and reordered (`TimeInput` still uses `TimePickerState`; there is no public `DateInput` composable — date input is `DatePicker` with `DisplayMode.Input`) |
 | alpha28 | Stateless `Slider`/`RangeSlider` overloads deprecated; `RangeSliderState` field renames |
 | alpha27 | Old `TopAppBarDefaults` scrollBehavior overloads removed; `LocalMotionScheme` removed; `RichTimePickerDialog` → `VibrantTimePickerDialog` |
 | alpha26 | `ExposedDropdownMenu` becomes an extension function (**update imports**) |
@@ -159,9 +159,9 @@ animateFloatAsState(targetValue = target, animationSpec = spec)
 | Former open item | Result |
 | --- | --- |
 | `MotionScheme` signatures / tokens | ✅ Interface: `standard()` / `expressive()` + `default`/`fast`/`slow` × `Spatial`/`Effects`; tokens live in `MotionSchemeKeyTokens` |
-| `MaterialShapes` / shape morph | ✅ 35 preset `RoundedPolygon`s + `toShape()` / `toPath()`; `PolygonShape` lives in **`androidx.compose.foundation.shape`** and uses `transform {}` / `copy()` |
+| `MaterialShapes` / shape morph | ✅ 35 preset `RoundedPolygon`s + `toShape()` / `toPath()` (both are `@Composable` extensions on `RoundedPolygon` / `Morph`; `MaterialShapes` and the extensions still require `@ExperimentalMaterial3ExpressiveApi`); `PolygonShape` lives in **`androidx.compose.foundation.shape`** and uses `transform {}` / `copy()` |
 | `LoadingIndicator` ownership | ✅ `androidx.compose.material3`: `LoadingIndicator` / `ContainedLoadingIndicator`, `progress: () -> Float`; still `@ExperimentalMaterial3ExpressiveApi` on main |
 | `m3.material.io` spec tables | ⚠️ JS-rendered site; rely on the `references/recipes/` mirror, which does not include dynamic spec-table values |
 
-Still compiler-dependent: whether the new `NavigationSuiteScaffold` `navigationItems` +
-`NavigationSuiteItem` API is available in 1.5.0-rc01 (present on `androidx-main`).
+Confirmed in `material3-adaptive-navigation-suite:1.5.0` sources: the new `NavigationSuiteScaffold`
+`navigationItems` + `NavigationSuiteItem` API is available.

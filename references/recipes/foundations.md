@@ -1,6 +1,6 @@
 # Foundations — 实现规格（断点 / RTL / 交互）
 
-> 基线 **2026-11-10** / `material3` 1.5.0-rc01
+> 基线 **2026-12-18** / `material3` 1.5.0
 > 来源：`foundations/layout/`（RTL）、`foundations/interaction/`（手势、输入、选择）+ Compose 自适应 API
 > 这一层是**跨组件**的：它不属于任何单个组件，但对每个组件都生效。
 
@@ -97,7 +97,8 @@ val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 ### 3.2 输入方式
 
 - 触控目标 ≥ **48×48dp**（所有组件的最低下限）。
-- 精确指针（鼠标/触控笔）下部分组件会缩小，例如 `ButtonDefaults.MinHeight` 从 40dp 变 **36dp** —— 这是框架行为，不要写死。
+- 精确指针（鼠标/触控笔）下部分组件可缩小，例如 `ButtonDefaults.MinHeight` 从 40dp 变 **36dp**；
+  该行为受默认关闭的实验开关 `ComposeMaterial3Flags.isPrecisionPointerComponentSizingEnabled`（1.5.0 源码默认 `false`）控制，默认配置下仍是 40dp。不要写死为 36dp。
 - 键盘可见时底部组件会被顶起，用 `WindowInsets` 处理，不要硬编码 padding。
 
 ### 3.3 选择模式
@@ -169,5 +170,5 @@ val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 2. 把图表、圆形进度镜像了 → 官方明确不镜像。
 3. 希伯来语的线性进度本来是 LTR，跟着"RTL 就镜像"会错。
 4. 邮箱/URL 跟着段落方向反了 → 认知负担直接上升。
-5. 假设所有设备都是 48dp 触控目标 → 精确指针下框架会缩到 36dp。
+5. 假设所有设备都是 48dp 触控目标 → 精确指针缩小受默认关闭的实验 flag 控制，默认仍是 40dp，开启后才可能缩到 36dp。
 6. 用左右滑动切顶部导航 → 官方不支持，且会和 carousel/列表手势冲突。

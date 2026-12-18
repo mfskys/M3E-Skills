@@ -4,6 +4,94 @@ All notable changes to this skill are documented here. The format is based on
 [Semantic Versioning](https://semver.org/lang/zh-CN/) and the skill follows the
 `MAJOR.MINOR.PATCH` scheme described in `PUBLISH.md`.
 
+## [1.10.0] - 2026-12-18
+
+### Changed
+- **Upstream re-check (2026-12-18, via `check_upstream.py`).** Stable versions are unchanged:
+  `material3` **1.5.0**, Compose core **1.13.1**, Navigation 3 **1.2.2**, adaptive **1.3.0**.
+  Pre-release drift caught and refreshed:
+  - `material3` / `material3-adaptive-navigation-suite` / `material3-ripple` /
+    `material3-window-size-class` → **1.6.0-alpha03** (2026-12-16); `material3-a2ui` stays
+    **1.0.0-alpha03** (2026-12-02).
+  - Compose core (UI / Foundation / Animation / Runtime) → **1.14.0-alpha03** (2026-12-16),
+    stable remains **1.13.1** (2026-12-02).
+  - Navigation 3 → **1.3.0-alpha07** (2026-12-16), stable remains **1.2.2**.
+  - Lifecycle → **2.12.0-rc01** (2026-12-16), stable **2.11.1**; WindowManager →
+    **1.6.0-alpha06** (2026-12-16), stable **1.5.1**; adaptive stays **1.4.0-alpha03**;
+    Activity stays **1.14.0-alpha03**.
+  - Compose BOM **`2026.12.00`** (stable line, POM-verified: material3 1.5.0, core 1.13.1,
+    adaptive 1.3.0) and **`compose-bom-alpha:2026.12.01`** (preview line: material3 1.6.0-alpha03,
+    core 1.14.0-alpha03, adaptive 1.4.0-alpha03, a2ui 1.0.0-alpha03).
+- **Knowledge baseline moved to 2026-12-18** across `SKILL.md` (metadata version 1.10.0),
+  README (both languages), `version-baseline.md`, `components-catalog.md`,
+  `m3-vs-m3e-diff.md`, `component-index.md`, the `references/m3e/*.md` pair, the newer recipe /
+  migration headers, `audit_run.py` and `install_skill.py`.
+- **`references/version-baseline.md`** — version matrix, BOM coverage and dependency snippet
+  refreshed for the versions above; corrected BOM coverage (the stable BOM *does* map adaptive
+  1.3.0; only the alpha adaptive line needs an explicit pin).
+- **`references/m3e/components.md` / `.en.md`** — Carousel note now records the
+  `1.6.0-alpha03` graduation/revamp of `carouselParallaxScrollEffect`.
+- **`references/recipes/shapes.md`** — records the `1.6.0-alpha02` `Shapes.full` / `Shapes.none`
+  (+ `ShapeDefaults.Full` / `.None`) slots and the `Shapes.copy()` fix.
+- **`references/m3e/color-typography-shape.md` / `.en.md`** — records the `1.6.0-alpha03`
+  `*Emphasized` typography derivation behavior change.
+- **`references/m3e-api-signatures.md`** — `ScrollField` section notes the `1.6.0-alpha03`
+  `flingBehavior` / `selectionAnimationSpec` / `Item(modifier)` additions.
+
+### Added
+- **`references/version-baseline.md` churn log** — `1.6.0-alpha03` entry: emphasized typography
+  behavior change, `carouselParallaxScrollEffect` promoted stable + API revamp (`CarouselParallax
+  ScrollEffectLayoutInfoProvider`), `ScrollField` `flingBehavior` / `selectionAnimationSpec` /
+  `Item` modifier (positional callers must use named args), and fixes for `WideNavigationRailItem`
+  label style, `TimeInput` focus, `RangeSlider` TalkBack double focus. The `1.6.0-alpha02` entry
+  was expanded with `Shapes.full`/`.none`, `ButtonGroupMenuState.Saver`, typography letter-spacing
+  and Switch/tooltip fixes, and the `material3-a2ui` dependency breakout.
+- **`references/version-baseline.md` feature gates** — rows for `Shapes.full`/`.none`,
+  `ScrollField` `flingBehavior`, Compose 1.14 alpha APIs (`Modifier.backdropBlur`,
+  `TextureAtlas`, `Modifier.particles`, `TestMode`) and Navigation 3 `predictivePopTransformSpec`.
+- **`scripts/check_upstream.py`** — now tracks `material3-a2ui`, adaptive, Compose BOM (stable and
+  alpha), Lifecycle, Activity and WindowManager in addition to the five original artifacts.
+
+### Fixed
+- **Full fact-check against material3 1.5.0 / 1.6.0-alpha03 source jars and AndroidX docs.**
+- `references/design-tokens.md`: corrected `background` / `surface` tones (98/6, not 99/10) and
+  `titleLarge` weight (Regular 400, not Medium 500); noted the 1.5.0 → 1.6.0-alpha02
+  letter-spacing fix and the `Typography(fontFamily = ...)` overload; fixed duplicate section number.
+- `assets/templates/Color.kt`: corrected 13 official baseline-scheme hex values (surfaceBright,
+  secondary/secondaryFixedDim, tertiaryFixedDim, inverse surfaces, background/onBackground etc.);
+  `Type.kt`: `titleLarge` weight fixed and *Emphasized inheritance note corrected per version;
+  `M3ETheme.kt`: minimum version corrected to 1.5.0.
+- Opt-in claims corrected across docs: `LoadingIndicator` / `ContainedLoadingIndicator`,
+  `MaterialShapes` + `toShape`/`toPath`, `PullToRefreshDefaults.LoadingIndicator` still require
+  `ExperimentalMaterial3ExpressiveApi` on 1.5.0; `MediumFloatingActionButton` and
+  `ToggleFloatingActionButton` do **not**; `AppBarWithSearch` requires `ExperimentalMaterial3Api`.
+- Removed the non-existent `FloatingToolbar` composable name (use
+  `HorizontalFloatingToolbar` / `VerticalFloatingToolbar`), `SheetDefaults`
+  (use `BottomSheetDefaults`), `DateInput` (use `DatePicker` with `DisplayMode.Input`),
+  `SegmentedMenu`, `enterAlwaysCollapsedScrollBehavior` and `Role.MenuItem` claims.
+- Stale current-channel wording updated (`1.5.0-rc01` → `1.5.0` stable / `1.6.0-alpha03`
+  preview) in `m3e/design-system`, `m3e/components`, `m3e/compose-api`, `official-samples` and
+  every recipe header; `SplitButtonLayout` deprecation claim corrected.
+- **Recipes corrected against source:** buttons (Toggle selected shapes, Outlined
+  border/container, squareShape fixed 12dp, SplitButton inner corners, automatic 48dp touch target,
+  precision-pointer flag default off); button-groups (ButtonGroupScope members, standard item
+  sizing/colors); FABs (Medium 20dp shape, Large icon 36dp public constant, Medium opt-in);
+  icon-buttons (two visible overloads, Large uniform space, default LocalContentColor, pressed
+  shape example, size not defaultMinSize); tabs (72dp icon+label height, Secondary has a 3dp
+  indicator and onSurface active color, Primary indicator 3dp rounded, minTabWidth default 90dp);
+  carousel (`preferredItemWidth`, required `itemCount`, `currentItem`); app-bars (collapsed 64dp vs
+  expanded heights, docked toolbar tokens, three scroll behaviors, FloatingToolbar pill shape);
+  navigation (`expandedProperties`, NavigationBar default elevation Level0, container colors);
+  containers (BottomSheet state/flags, ListItem/SegmentedListItem API, menu item APIs/shapes,
+  ElevatedCard dragged elevation Level4); feedback (track/loading colors, wavy params, Tooltip
+  opt-in/position provider); pickers (DisplayMode.Input, weekday color, no primaryContainer range
+  accent); text-fields (`lineLimits`, AppBarWithSearch shared state/opt-in, SecureTextField);
+  selection (Slider `onValueChange`, `topToBottom` direction, Radio dot color, automatic touch
+  targets); `compose-patterns.md` (48dp `extraExtraLarge`, `ListItem(content=…)`,
+  LoadingIndicator opt-in); `recipes/icons.md` (`Icons.Rounded.Menu`); `m3e/color-typography-shape`
+  (eight shape steps, MaterialShapes opt-in).
+- `m3e/components.en.md`: added the missing "Feedback & Loading" section and fixed section numbering.
+
 ## [1.9.0] - 2026-12-04
 
 ### Added

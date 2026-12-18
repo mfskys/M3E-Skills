@@ -1,8 +1,8 @@
 # M3E API 签名速查（源码核对版）
 
-核对日期：**2026-10-23**
+核对日期：**2026-10-23**（源码签名核对；版本通道更新至 2026-12-18）
 源码基线：`androidx/androidx` @ `androidx-main`（本地克隆逐文件核对，非文档摘要）
-发布通道对照：`material3` **1.5.0-rc01**（2026-11-04）/ 稳定 **1.4.0**
+发布通道对照：`material3` **1.5.0**（稳定 2026-11-18）/ **1.6.0-alpha03**（预览 2026-12-16）
 
 > **和 `compose-api-full.md` 的分工**：那份是 **1.4.0 稳定线**的全量 API 快照（约 7900 行，
 > 没有 1.5.0 线新组件的签名）。本文补的是 **1.5.0 线 / M3E 新组件**的准确签名。
@@ -10,16 +10,23 @@
 
 ## opt-in 说明（重要）
 
-`androidx-main` 是最新主线，很多 Expressive 组件已经**不需要** `@ExperimentalMaterial3ExpressiveApi`。
-但 **1.5.0-rc01 的发布产物可能仍要求**。实践规则：
+`androidx-main` / 1.5.0 稳定版中，多数 Expressive 组件已经**不需要** `@ExperimentalMaterial3ExpressiveApi`。
+但以下 API 在 1.5.0 与 1.6.0-alpha03 源码中仍带该注解：
+
+- `LoadingIndicator` / `ContainedLoadingIndicator` / `LoadingIndicatorDefaults`
+- `MaterialShapes`、`RoundedPolygon.toShape()` / `.toPath()`、`Morph.toPath()`
+- `PullToRefreshDefaults.LoadingIndicator` / `loadingIndicatorColor` / `loadingIndicatorContainerColor`
+- `SliderDefaults.Thumb`（Expressive 重载）
+- 已 `@Deprecated(HIDDEN)` 的 `DropdownMenuItem(shapes = …)` 旧重载
+
+（另外 `AppBarWithSearch` 仍带 `@ExperimentalMaterial3Api`，属于 M3 实验注解而非 Expressive。）
+
+实践规则：
 
 1. 先不写 opt-in，编译；
 2. 编译器报 "requires opt-in" 时再加 `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`
    （或函数级 `@OptIn`），不要凭记忆预设。
-3. 截至本文核对，主线里只有 `LoadingIndicator` / `ContainedLoadingIndicator` 仍带
-   `@ExperimentalMaterial3ExpressiveApi`；`FloatingToolbar`、`ButtonGroup`、`ShortNavigationBar`、
-   `ScrollField`、`ToggleFloatingActionButton`、`SplitButtonLayout`、`WideNavigationRail`、
-   `SearchBar`、Flexible AppBar 系列均**无** Expressive opt-in 注解。
+3. 上列为感叹号提醒，不要凭记忆预设 —— 编译报错再加即可。
 
 ---
 
@@ -61,6 +68,7 @@ public class Shapes(
 
 M3 的 5 档 + M3E 新增 3 档：`largeIncreased`、`extraLargeIncreased`、`extraExtraLarge`。
 M3E 组件（FAB Menu、浮动工具栏）会用到后三档；自定义主题时至少给 `largeIncreased` 赋值。
+`1.6.0-alpha02` 另外新增 `full` / `none` 槽位（`ShapeDefaults.Full` / `ShapeDefaults.None`，对应 `CornerFull` / `CornerNone`）。
 
 ### MotionScheme
 
@@ -110,8 +118,10 @@ Icon(
     modifier = Modifier.background(MaterialShapes.Cookie9Sided.toShape(), color = ...),
 )
 
-// RoundedPolygon 扩展
+// RoundedPolygon 扩展（均需 @ExperimentalMaterial3ExpressiveApi + @Composable）
+@Composable
 public fun RoundedPolygon.toShape(startAngle: Int = 0): Shape
+@Composable
 public fun RoundedPolygon.toPath(startAngle: Int = 0): Path
 ```
 
@@ -242,7 +252,7 @@ ButtonDefaults.iconSpacingFor(buttonHeight: Dp): Dp
 ButtonDefaults.textStyleFor(buttonHeight: Dp): TextStyle
 ```
 
-高度常量：`ExtraSmallContainerHeight`(32dp) / `MinHeight`(40dp，精确指针下 36dp) /
+高度常量：`ExtraSmallContainerHeight`(32dp) / `MinHeight`(40dp；仅开启默认关闭的 `ComposeMaterial3Flags.isPrecisionPointerComponentSizingEnabled` 且精确指针下 36dp) /
 `MediumContainerHeight`(56dp) / `LargeContainerHeight`(96dp) / `ExtraLargeContainerHeight`(136dp)。
 **没有 `SmallContainerHeight`** —— Small 档就是 `MinHeight`。
 
@@ -298,7 +308,7 @@ public fun Modifier.align(alignment: Alignment.Vertical): Modifier
 | 成员 | 值 / 用途 |
 | --- | --- |
 | `ExpandedRatio` | `0.15f` |
-| `ConnectedSpaceBetween` | 负间距，让按钮咬合 |
+| `ConnectedSpaceBetween` | `+2dp`（正间距；咬合靠互补圆角，不是负间距） |
 | `connectedLeadingButtonShapes()` / `connectedMiddleButtonShapes()` / `connectedTrailingButtonShapes()` | 连体形状（首/中/尾） |
 | `connectedButtonCheckedShape` | 选中态形状 |
 | `OverflowIndicator(menuState)` | 标准溢出按钮 |
@@ -588,8 +598,10 @@ public fun ContainedLoadingIndicator(            // 带容器背景
 )
 ```
 
+（另有 no-arg 的不确定进度重载；`LoadingIndicator` / `ContainedLoadingIndicator` 各重载都需 `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`。）
+
 `progress` 是 **lambda `() -> Float`**（deferred read），不要传普通 Float 变量——那样每帧都会重组。
-下拉刷新用 `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)`。
+下拉刷新用 `PullToRefreshDefaults.LoadingIndicator(state, isRefreshing)`（同样需要 Expressive opt-in）。
 
 ```kotlin
 @Composable
@@ -647,6 +659,10 @@ public fun rememberScrollFieldState(itemCount: Int, index: Int = 0): ScrollField
 
 用法：日期/时间/数字的滚轮选择（M3E 时间选择器内部同款交互）。`ScrollFieldState` 构造器是
 `internal`，只能用 `rememberScrollFieldState`。
+
+> `1.6.0-alpha03` 增补（预览线）：新增可选 `flingBehavior`（配 `ScrollFieldDefaults.flingBehavior`）
+> 与可覆写的 `selectionAnimationSpec`；`ScrollFieldDefaults.Item` 新增可选 `modifier` 参数——
+> 用位置参数调用 `ScrollFieldDefaults.Item(...)` 的代码需改为命名参数。
 
 ---
 
